@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAXILLA // LAB — Ортотропия, протоколы и комьюнити</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bg: '#0A0A0C',
+            surface: '#121216',
+            surfaceHover: '#17171D',
+            border: '#1E1E24',
+            accent: '#10B981', // Emerald
+            cyanAccent: '#22D3EE',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0A0A0C;
+      color: #F4F4F6;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0A0C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #24242C;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #343440;
+    }
+    .glass-nav {
+      background: rgba(10, 10, 12, 0.85);
+      backdrop-filter: blur(14px);
+    }
+    .grid-bg {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col grid-bg selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-[#16161C] border border-emerald-500/40 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="toast-msg">Сохранено</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-[#1E1E24]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('protocols')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/10 border border-emerald-500/30 flex items-center justify-center">
+          <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 15c0-4.5 3.5-8 8-8s8 3.5 8 8" stroke-linecap="round"/>
+            <path d="M7 17c0-2.8 2.2-5 5-5s5 2.2 5 5" stroke-linecap="round" class="text-cyan-400"/>
+            <circle cx="12" cy="17" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-bold tracking-tight text-white text-base sm:text-lg leading-none">
+            MAXILLA <span class="text-emerald-400 font-mono text-sm">// LAB</span>
+          </div>
+          <div class="text-[11px] font-mono text-zinc-500 mt-0.5 hidden sm:block">ОРТОТРОПИЯ • ТЕЛО • ЭСТЕТИКА</div>
+        </div>
+      </div>
+
+      <!-- Desktop Nav Tabs -->
+      <nav class="hidden lg:flex items-center bg-[#121216] p-1 rounded-xl border border-[#1E1E24]">
+        <button data-tab="protocols" onclick="switchTab('protocols')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-[#1E1E26] text-white shadow-sm">
+          Протоколы (17)
+        </button>
+        <button data-tab="diagnostic" onclick="switchTab('diagnostic')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200">
+          Подбор схемы
+        </button>
+        <button data-tab="tools" onclick="switchTab('tools')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200">
+          Инструменты
+        </button>
+        <button data-tab="tracker" onclick="switchTab('tracker')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200 flex items-center gap-1.5">
+          Трекер дня
+          <span id="nav-tracker-badge" class="font-mono text-[11px] px-1.5 py-0.2 bg-emerald-500/15 text-emerald-400 rounded-md">0/8</span>
+        </button>
+        <button data-tab="community" onclick="switchTab('community')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-zinc-400 hover:text-zinc-200">
+          Форум и разборы
+        </button>
+      </nav>
+
+      <!-- Action Button -->
+      <div class="flex items-center gap-2">
+        <button onclick="switchTab('community'); openNewPostModal();" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-lg shadow-emerald-500/10">
+          <span>+ Новый разбор</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Bar -->
+    <div class="lg:hidden border-t border-[#1E1E24] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button data-tab="protocols" onclick="switchTab('protocols')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1E1E26] text-white">
+        Протоколы (17)
+      </button>
+      <button data-tab="diagnostic" onclick="switchTab('diagnostic')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400">
+        Подбор схемы
+      </button>
+      <button data-tab="tools" onclick="switchTab('tools')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400">
+        Инструменты
+      </button>
+      <button data-tab="tracker" onclick="switchTab('tracker')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 flex items-center gap-1">
+        Трекер
+        <span id="mobile-tracker-badge" class="font-mono text-[10px] px-1 bg-emerald-500/20 text-emerald-400 rounded">0/8</span>
+      </button>
+      <button data-tab="community" onclick="switchTab('community')" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400">
+        Форум
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: PROTOCOLS ==================== -->
+    <section id="tab-protocols" class="tab-section space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-[#121216] via-[#14171A] to-[#121216] border border-[#1E1E24] rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+        <div class="max-w-3xl space-y-2.5 relative z-10">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-xs">
+            <span>БАЗА ЗНАНИЙ v3.0</span>
+            <span class="text-zinc-600">•</span>
+            <span>17 СИСТЕМНЫХ ГАЙДОВ</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            Комплексная система улучшения внешности, структуры лица и тела
+          </h1>
+          <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
+            От ортотропии (V → U нёбо, мьюинг, ортодонты) и деблоатинга лица до набора чистой массы, осанки, ухода за кожей, волосами и подбора силуэта.
+          </p>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-3 relative z-10">
+          <button onclick="switchTab('diagnostic')" class="px-4 py-2 rounded-xl bg-white text-zinc-950 font-semibold text-xs sm:text-sm hover:bg-zinc-200 transition-colors">
+            Собрать личный план →
+          </button>
+          <button onclick="switchTab('tools')" class="px-4 py-2 rounded-xl bg-[#1A1A20] border border-[#2A2A34] text-zinc-200 font-medium text-xs sm:text-sm hover:border-zinc-600 transition-colors">
+            Калькулятор сушки / массы
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filters & Search -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+          <button onclick="filterProtocols('all')" data-cat="all" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">
+            Все (17)
+          </button>
+          <button onclick="filterProtocols('face')" data-cat="face" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#121216] text-zinc-400 border border-[#1E1E24] hover:text-zinc-200 whitespace-nowrap">
+            Челюсть и нёбо
+          </button>
+          <button onclick="filterProtocols('lean')" data-cat="lean" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#121216] text-zinc-400 border border-[#1E1E24] hover:text-zinc-200 whitespace-nowrap">
+            Сушка и деблоатинг
+          </button>
+          <button onclick="filterProtocols('body')" data-cat="body" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#121216] text-zinc-400 border border-[#1E1E24] hover:text-zinc-200 whitespace-nowrap">
+            Тело и V-taper
+          </button>
+          <button onclick="filterProtocols('grooming')" data-cat="grooming" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#121216] text-zinc-400 border border-[#1E1E24] hover:text-zinc-200 whitespace-nowrap">
+            Кожа и волосы
+          </button>
+          <button onclick="filterProtocols('style')" data-cat="style" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#121216] text-zinc-400 border border-[#1E1E24] hover:text-zinc-200 whitespace-nowrap">
+            Стиль и фото
+          </button>
+          <button onclick="filterProtocols('train')" data-cat="train" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#121216] text-zinc-400 border border-[#1E1E24] hover:text-zinc-200 whitespace-nowrap">
+            Упражнения и план
+          </button>
+          <button onclick="filterProtocols('nutrition')" data-cat="nutrition" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#121216] text-zinc-400 border border-[#1E1E24] hover:text-zinc-200 whitespace-nowrap">
+            Питание
+          </button>
+          <button onclick="filterProtocols('recovery')" data-cat="recovery" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#121216] text-zinc-400 border border-[#1E1E24] hover:text-zinc-200 whitespace-nowrap">
+            Сон и психика
+          </button>
+          <button onclick="filterProtocols('myths')" data-cat="myths" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#121216] text-zinc-400 border border-[#1E1E24] hover:text-zinc-200 whitespace-nowrap">
+            Мифы и безопасность
+          </button>
+        </div>
+
+        <div class="relative w-full lg:w-64">
+          <input id="protocol-search" oninput="renderProtocols()" type="text" placeholder="Поиск по базе (отёки, ретинол, масса)..." class="w-full bg-[#121216] border border-[#1E1E24] focus:border-emerald-500/50 rounded-xl px-3.5 py-2 text-sm text-zinc-200 placeholder-zinc-500 outline-none transition-colors" />
+        </div>
+      </div>
+
+      <!-- Protocols Grid -->
+      <div id="protocols-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DIAGNOSTIC / PROTOCOL BUILDER ==================== -->
+    <section id="tab-diagnostic" class="tab-section hidden space-y-6">
+      <div class="max-w-4xl mx-auto space-y-6">
+        <div>
+          <span class="font-mono text-xs text-cyan-400 uppercase tracking-wider">АЛГОРИТМ ПОДБОРА</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Конструктор комплексного апгрейда</h2>
+          <p class="text-sm text-zinc-400 mt-1">Выбери главную цель и исходные данные — система соберёт план по лицу, телу, уходу и готовый чек-лист на день.</p>
+        </div>
+
+        <div class="bg-[#121216] border border-[#1E1E24] rounded-2xl p-5 sm:p-6 space-y-6">
+          <!-- Step 1: Main Goal -->
+          <div class="space-y-3">
+            <label class="block text-sm font-semibold text-zinc-200">1. Главный приоритет на ближайшие 2–3 месяца</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="diag-goal">
+              <button type="button" onclick="selectDiag('goal', 'debloat')" data-val="debloat" class="diag-opt text-left p-3.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 transition-all">
+                <div class="font-semibold text-white text-sm">Убрать отёки и просушить лицо</div>
+                <div class="text-xs text-zinc-400 mt-1">Деблоатинг, снижение % жира, чёткие скулы и линия челюсти.</div>
+              </button>
+              <button type="button" onclick="selectDiag('goal', 'palate')" data-val="palate" class="diag-opt text-left p-3.5 rounded-xl border border-[#1E1E24] bg-[#0E0E12] hover:border-zinc-700 transition-all">
+                <div class="font-semibold text-white text-sm">Расширить нёбо и улучшить профиль</div>
+                <div class="text-xs text-zinc-400 mt-1">Переход V → U, мьюинг, носовое дыхание и осанка шеи.</div>
+              </button>
+              <button type="button" onclick="selectDiag('goal', 'vtaper')" data-val="vtaper" class="diag-opt text-left p-3.5 rounded-xl border border-[#1E1E24] bg-[#0E0E12] hover:border-zinc-700 transition-all">
+                <div class="font-semibold text-white text-sm">Набрать чистую массу и V-taper</div>
+                <div class="text-xs text-zinc-400 mt-1">Широкие плечи, спина, профицит без залитости лица.</div>
+              </button>
+              <button type="button" onclick="selectDiag('goal', 'grooming')" data-val="grooming" class="diag-opt text-left p-3.5 rounded-xl border border-[#1E1E24] bg-[#0E0E12] hover:border-zinc-700 transition-all">
+                <div class="font-semibold text-white text-sm">Вылечить кожу и прокачать волосы</div>
+                <div class="text-xs text-zinc-400 mt-1">Чистая текстура кожи, объёмная укладка, стиль и подача.</div>
+              </button>
+              <button type="button" onclick="selectDiag('goal', 'full')" data-val="full" class="diag-opt text-left p-3.5 rounded-xl border border-[#1E1E24] bg-[#0E0E12] hover:border-zinc-700 transition-all sm:col-span-2 lg:col-span-2">
+                <div class="font-semibold text-white text-sm">Комплексный апгрейд (Лицо + Тело + Уход)</div>
+                <div class="text-xs text-zinc-400 mt-1">Сбалансированная система по всем фронтам без перегруза ЦНС и суставов.</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Body Fat / Puffiness -->
+          <div class="space-y-3">
+            <label class="block text-sm font-semibold text-zinc-200">2. Текущий процент жира и склонность к отёкам лица</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="diag-body">
+              <button type="button" onclick="selectDiag('body', 'skinny')" data-val="skinny" class="diag-opt text-left p-3.5 rounded-xl border border-[#1E1E24] bg-[#0E0E12] hover:border-zinc-700 transition-all">
+                <div class="font-semibold text-white text-sm">Худой / недобор массы</div>
+                <div class="text-xs text-zinc-400 mt-0.5">Низкий % жира, но не хватает ширины плеч и шеи.</div>
+              </button>
+              <button type="button" onclick="selectDiag('body', 'average')" data-val="average" class="diag-opt text-left p-3.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 transition-all">
+                <div class="font-semibold text-white text-sm">Средний / «залитое» лицо</div>
+                <div class="text-xs text-zinc-400 mt-0.5">15–20% жира, утром отекают щёки и подбородок.</div>
+              </button>
+              <button type="button" onclick="selectDiag('body', 'highbf')" data-val="highbf" class="diag-opt text-left p-3.5 rounded-xl border border-[#1E1E24] bg-[#0E0E12] hover:border-zinc-700 transition-all">
+                <div class="font-semibold text-white text-sm">Лишний вес (20%+ жира)</div>
+                <div class="text-xs text-zinc-400 mt-0.5">Черты лица скрыты под жировой прослойкой.</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Palate & Age -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-2.5">
+              <label class="block text-sm font-semibold text-zinc-200">3. Форма верхнего нёба</label>
+              <div class="grid grid-cols-2 gap-2.5" id="diag-palate">
+                <button type="button" onclick="selectDiag('palate', 'narrow')" data-val="narrow" class="diag-opt p-3 rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-left transition-all">
+                  <div class="font-semibold text-white text-xs sm:text-sm">Узкое (V-нёбо)</div>
+                  <div class="text-[11px] text-zinc-400 mt-0.5">Языку тесно</div>
+                </button>
+                <button type="button" onclick="selectDiag('palate', 'normal')" data-val="normal" class="diag-opt p-3 rounded-xl border border-[#1E1E24] bg-[#0E0E12] hover:border-zinc-700 text-left transition-all">
+                  <div class="font-semibold text-white text-xs sm:text-sm">Среднее / U-нёбо</div>
+                  <div class="text-[11px] text-zinc-400 mt-0.5">Место есть</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <label class="block text-sm font-semibold text-zinc-200">4. Возрастная группа</label>
+              <div class="grid grid-cols-3 gap-2" id="diag-age">
+                <button type="button" onclick="selectDiag('age', '14-17')" data-val="14-17" class="diag-opt p-3 rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-center transition-all">
+                  <div class="font-mono font-bold text-white text-xs sm:text-sm">14–17</div>
+                  <div class="text-[10px] text-zinc-400">Рост</div>
+                </button>
+                <button type="button" onclick="selectDiag('age', '18-23')" data-val="18-23" class="diag-opt p-3 rounded-xl border border-[#1E1E24] bg-[#0E0E12] hover:border-zinc-700 text-center transition-all">
+                  <div class="font-mono font-bold text-white text-xs sm:text-sm">18–23</div>
+                  <div class="text-[10px] text-zinc-400">Поздний</div>
+                </button>
+                <button type="button" onclick="selectDiag('age', '24+')" data-val="24+" class="diag-opt p-3 rounded-xl border border-[#1E1E24] bg-[#0E0E12] hover:border-zinc-700 text-center transition-all">
+                  <div class="font-mono font-bold text-white text-xs sm:text-sm">24+</div>
+                  <div class="text-[10px] text-zinc-400">Зрелый</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="generateDiagnosticResult()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition-all shadow-lg shadow-emerald-500/15">
+            Сформировать персональный план
+          </button>
+        </div>
+
+        <!-- Output Card -->
+        <div id="diag-result" class="bg-[#121216] border border-emerald-500/30 rounded-2xl p-5 sm:p-6 space-y-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SMART TOOLS & CALCULATORS ==================== -->
+    <section id="tab-tools" class="tab-section hidden space-y-6">
+      <div>
+        <span class="font-mono text-xs text-cyan-400 uppercase tracking-wider">УТИЛИТЫ И РАСЧЁТЫ</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Умные инструменты</h2>
+        <p class="text-sm text-zinc-400 mt-1">Точный расчёт калорий, белка и воды под сушку лица или чистый набор + структурированный чек-лист самодиагностики.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Nutrition & Debloat Calculator (7 cols) -->
+        <div class="lg:col-span-7 bg-[#121216] border border-[#1E1E24] rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">Калькулятор КБЖУ, воды и электролитов</h3>
+            <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Mifflin-St Jeor</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-mono text-zinc-400 mb-1">Вес (кг)</label>
+              <input id="calc-weight" type="number" value="68" min="40" max="180" oninput="calculateNutrition()" class="w-full bg-[#0A0A0C] border border-[#1E1E24] rounded-xl px-3 py-2 text-sm text-white font-mono outline-none focus:border-emerald-500/50" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-zinc-400 mb-1">Рост (см)</label>
+              <input id="calc-height" type="number" value="176" min="140" max="220" oninput="calculateNutrition()" class="w-full bg-[#0A0A0C] border border-[#1E1E24] rounded-xl px-3 py-2 text-sm text-white font-mono outline-none focus:border-emerald-500/50" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-zinc-400 mb-1">Возраст</label>
+              <input id="calc-age" type="number" value="17" min="14" max="70" oninput="calculateNutrition()" class="w-full bg-[#0A0A0C] border border-[#1E1E24] rounded-xl px-3 py-2 text-sm text-white font-mono outline-none focus:border-emerald-500/50" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-zinc-400 mb-1">Пол</label>
+              <select id="calc-sex" onchange="calculateNutrition()" class="w-full bg-[#0A0A0C] border border-[#1E1E24] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/50">
+                <option value="male">Мужской</option>
+                <option value="female">Женский</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-mono text-zinc-400 mb-1">Активность (зал + шаги)</label>
+              <select id="calc-activity" onchange="calculateNutrition()" class="w-full bg-[#0A0A0C] border border-[#1E1E24] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/50">
+                <option value="1.375">Лёгкая (1–3 тренировки / 6k шагов)</option>
+                <option value="1.55" selected>Средняя (3–4 тренировки / 8–10k шагов)</option>
+                <option value="1.725">Высокая (5+ тренировок / 12k+ шагов)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-zinc-400 mb-1">Цель</label>
+              <select id="calc-goal" onchange="calculateNutrition()" class="w-full bg-[#0A0A0C] border border-[#1E1E24] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/50">
+                <option value="cut">Сушка и деблоатинг лица (-400 ккал)</option>
+                <option value="recomp">Рекомпозиция (поддержка, -100 ккал)</option>
+                <option value="bulk">Чистый набор массы (+250 ккал)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Calculator Output -->
+          <div id="calc-output" class="bg-[#0B0B0E] border border-[#1E1E24] rounded-xl p-4 space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Right: Facial & Posture Self-Audit Checklist (5 cols) -->
+        <div class="lg:col-span-5 bg-[#121216] border border-[#1E1E24] rounded-2xl p-5 sm:p-6 space-y-4 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div>
+              <h3 class="text-lg font-bold text-white">Чек-лист самодиагностики</h3>
+              <p class="text-xs text-zinc-400 mt-0.5">Отметь пункты, которые видишь у себя в зеркале при нейтральном освещении, чтобы получить приоритеты.</p>
+            </div>
+
+            <div id="audit-checklist" class="space-y-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div id="audit-summary" class="bg-cyan-500/10 border border-cyan-500/25 rounded-xl p-3.5 text-xs text-cyan-200 leading-relaxed">
+            Отметь 1 или несколько пунктов выше, чтобы увидеть точечные рекомендации.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DAILY TRACKER ==================== -->
+    <section id="tab-tracker" class="tab-section hidden space-y-6">
+      <div class="max-w-4xl mx-auto space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span class="font-mono text-xs text-emerald-400 uppercase tracking-wider">ДИСЦИПЛИНА И ФОНОВЫЕ ПРИВЫЧКИ</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Трекер дня</h2>
+            <p class="text-sm text-zinc-400 mt-1">Решает не рывок на один вечер, а система каждый день. Отмечай задачи, воду и шаги.</p>
+          </div>
+          <div class="flex items-center gap-3 bg-[#121216] border border-[#1E1E24] px-4 py-2.5 rounded-xl">
+            <div>
+              <div class="text-[11px] font-mono text-zinc-500">ВЫПОЛНЕНО</div>
+              <div id="tracker-percent" class="text-lg font-bold font-mono text-emerald-400">0%</div>
+            </div>
+            <div class="h-8 w-px bg-[#1E1E24]"></div>
+            <div>
+              <div class="text-[11px] font-mono text-zinc-500">СЕРИЯ</div>
+              <div id="tracker-streak" class="text-lg font-bold font-mono text-white">1 дн.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Counters: Water & Steps -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-[#121216] border border-[#1E1E24] rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-mono text-cyan-400">ВОДНЫЙ БАЛАНС (ПРОТИВ ОТЁКОВ)</div>
+              <div class="text-lg font-bold text-white mt-0.5"><span id="water-count">0</span> / 8 стаканов <span class="text-xs font-normal text-zinc-500">(~2.0 л)</span></div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="updateWater(-1)" class="w-9 h-9 rounded-xl bg-[#1A1A22] hover:bg-[#242430] text-zinc-300 font-bold">-</button>
+              <button onclick="updateWater(1)" class="w-9 h-9 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-300 font-bold">+</button>
+            </div>
+          </div>
+
+          <div class="bg-[#121216] border border-[#1E1E24] rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-mono text-emerald-400">АКТИВНОСТЬ И ЛИМФОДРЕНАЖ</div>
+              <div class="text-lg font-bold text-white mt-0.5"><span id="steps-count">0</span> / 10 000 <span class="text-xs font-normal text-zinc-500">шагов</span></div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="updateSteps(-2000)" class="px-2.5 h-9 rounded-xl bg-[#1A1A22] hover:bg-[#242430] text-zinc-300 text-xs font-mono">-2k</button>
+              <button onclick="updateSteps(2000)" class="px-2.5 h-9 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 text-xs font-mono">+2k</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-[#121216] border border-[#1E1E24] rounded-full overflow-hidden">
+          <div id="tracker-bar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Categorized Tasks List -->
+        <div id="tracker-list" class="space-y-5">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- Add custom habit -->
+        <form onsubmit="addCustomTask(event)" class="flex flex-col sm:flex-row gap-2">
+          <select id="new-task-cat" class="bg-[#121216] border border-[#1E1E24] rounded-xl px-3 py-3 text-xs font-mono text-zinc-300 outline-none">
+            <option value="Челюсть и осанка">Челюсть и осанка</option>
+            <option value="Питание и вода">Питание и вода</option>
+            <option value="Кожа и уход">Кожа и уход</option>
+            <option value="Сон и восстановление">Сон и восстановление</option>
+          </select>
+          <input id="new-task-input" type="text" placeholder="Добавить свою привычку (например: Нанести SPF 50 перед выходом)..." class="flex-1 bg-[#121216] border border-[#1E1E24] focus:border-emerald-500/50 rounded-xl px-4 py-3 text-sm text-zinc-200 placeholder-zinc-500 outline-none" />
+          <button type="submit" class="px-4 py-3 rounded-xl bg-[#1E1E26] hover:bg-[#282832] border border-[#2D2D39] text-white font-medium text-sm transition-colors whitespace-nowrap">
+            + Добавить
+          </button>
+        </form>
+
+        <div class="flex justify-end">
+          <button onclick="resetTodayTasks()" class="text-xs font-mono text-zinc-500 hover:text-zinc-300 transition-colors">
+            Сбросить отметки на новый день
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: COMMUNITY & REVIEWS ==================== -->
+    <section id="tab-community" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="font-mono text-xs text-cyan-400 uppercase tracking-wider">СТРУКТУРИРОВАННЫЙ ФИДБЕК</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Форум и разборы</h2>
+          <p class="text-sm text-zinc-400 mt-1">Реальные кейсы по ортодонтии, сушке лица, уходу за кожей, волосам и стилю — без токсичности.</p>
+        </div>
+        <button onclick="openNewPostModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition-all self-start sm:self-auto">
+          + Создать пост / Запрос
+        </button>
+      </div>
+
+      <!-- Tag Filter -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button onclick="filterPosts('all')" data-ptag="all" class="ptag-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white text-zinc-950 font-semibold whitespace-nowrap">
+          #все_темы
+        </button>
+        <button onclick="filterPosts('#разбор_профиля')" data-ptag="#разбор_профиля" class="ptag-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-[#121216] border border-[#1E1E24] text-zinc-400 hover:text-white whitespace-nowrap">
+          #разбор_профиля
+        </button>
+        <button onclick="filterPosts('#сушка_и_деблоатинг')" data-ptag="#сушка_и_деблоатинг" class="ptag-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-[#121216] border border-[#1E1E24] text-zinc-400 hover:text-white whitespace-nowrap">
+          #сушка_и_деблоатинг
+        </button>
+        <button onclick="filterPosts('#уход_и_волосы')" data-ptag="#уход_и_волосы" class="ptag-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-[#121216] border border-[#1E1E24] text-zinc-400 hover:text-white whitespace-nowrap">
+          #уход_и_волосы
+        </button>
+        <button onclick="filterPosts('#стиль_и_луки')" data-ptag="#стиль_и_луки" class="ptag-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-[#121216] border border-[#1E1E24] text-zinc-400 hover:text-white whitespace-nowrap">
+          #стиль_и_луки
+        </button>
+        <button onclick="filterPosts('#ортодонтия_и_ВНЧС')" data-ptag="#ортодонтия_и_ВНЧС" class="ptag-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-[#121216] border border-[#1E1E24] text-zinc-400 hover:text-white whitespace-nowrap">
+          #ортодонтия_и_ВНЧС
+        </button>
+        <button onclick="filterPosts('#прогресс_До_После')" data-ptag="#прогресс_До_После" class="ptag-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-[#121216] border border-[#1E1E24] text-zinc-400 hover:text-white whitespace-nowrap">
+          #прогресс_До_После
+        </button>
+      </div>
+
+      <!-- Feed -->
+      <div id="community-feed" class="space-y-4">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: PROTOCOL DETAILS ==================== -->
+  <div id="protocol-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-[#121216] border border-[#262630] rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-7 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div id="modal-badges" class="flex flex-wrap items-center gap-2"></div>
+        <button onclick="closeProtocolModal()" class="p-2 rounded-lg bg-[#1A1A22] text-zinc-400 hover:text-white">
+          ✕
+        </button>
+      </div>
+      <h3 id="modal-title" class="text-xl sm:text-2xl font-bold text-white"></h3>
+      <p id="modal-desc" class="text-sm text-zinc-300 leading-relaxed"></p>
+
+      <div class="space-y-3">
+        <div class="text-xs font-mono uppercase tracking-wider text-emerald-400">Пошаговый алгоритм</div>
+        <div id="modal-steps" class="space-y-2.5"></div>
+      </div>
+
+      <div id="modal-warning-box" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 space-y-1">
+        <div class="text-xs font-mono font-bold text-amber-400">ТЕХНИКА БЕЗОПАСНОСТИ И ОГРАНИЧЕНИЯ</div>
+        <p id="modal-warning" class="text-xs sm:text-sm text-amber-200/90 leading-relaxed"></p>
+      </div>
+
+      <div class="pt-2 flex justify-end">
+        <button onclick="closeProtocolModal()" class="px-5 py-2.5 rounded-xl bg-white text-zinc-950 font-semibold text-sm hover:bg-zinc-200">
+          Понятно, закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NEW POST ==================== -->
+  <div id="new-post-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-[#121216] border border-[#262630] rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Новый пост в комьюнити</h3>
+        <button onclick="closeNewPostModal()" class="p-1.5 rounded-lg bg-[#1A1A22] text-zinc-400 hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="submitNewPost(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-mono text-zinc-400 mb-1">Никнейм</label>
+            <input id="post-author" type="text" required placeholder="Например: Max_16" class="w-full bg-[#0A0A0C] border border-[#1E1E24] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/50" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-zinc-400 mb-1">Категория (тег)</label>
+            <select id="post-tag" class="w-full bg-[#0A0A0C] border border-[#1E1E24] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/50">
+              <option value="#разбор_профиля">#разбор_профиля</option>
+              <option value="#сушка_и_деблоатинг">#сушка_и_деблоатинг</option>
+              <option value="#уход_и_волосы">#уход_и_волосы</option>
+              <option value="#стиль_и_луки">#стиль_и_луки</option>
+              <option value="#ортодонтия_и_ВНЧС">#ортодонтия_и_ВНЧС</option>
+              <option value="#прогресс_До_После">#прогресс_До_После</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono text-zinc-400 mb-1">Заголовок</label>
+          <input id="post-title" type="text" required placeholder="Коротко суть вопроса или кейса..." class="w-full bg-[#0A0A0C] border border-[#1E1E24] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/50" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono text-zinc-400 mb-1">Подробности (возраст, вес/рост, что пробовал)</label>
+          <textarea id="post-body" rows="4" required placeholder="Опиши ситуацию: цель, текущий уход, питание, прикус или осанку..." class="w-full bg-[#0A0A0C] border border-[#1E1E24] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-emerald-500/50"></textarea>
+        </div>
+
+        <div class="bg-[#0E0E12] border border-[#1E1E24] rounded-xl p-3 text-xs text-zinc-400 space-y-1">
+          <div class="font-semibold text-zinc-300">Памятка для точного разбора:</div>
+          <div>• Если делаешь фото для сравнения — ставь камеру на уровне глаз на расстоянии вытянутой руки (зум 1.5x–2x, без широкоуголки в упор) и при одном освещении.</div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeNewPostModal()" class="px-4 py-2 rounded-xl bg-[#1A1A22] text-zinc-300 text-sm">Отмена</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm">Опубликовать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#1E1E24] py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 font-mono">
+      <div>MAXILLA // LAB v3.0 — Ортотропия, тело и эстетика</div>
+      <div>Материалы носят образовательный характер и не заменяют консультацию врача.</div>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== DATA: 17 PROTOCOLS ====================
+    const PROTOCOLS = [
+      // --- FACE & PALATE ---
+      {
+        id: 'narrow-palate',
+        category: 'face',
+        categoryLabel: 'Челюсть и нёбо',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: '6–24 мес.',
+        title: 'Переход из V-нёба в U-нёбо: адаптация языка',
+        summary: 'Пошаговый алгоритм, если язык физически не влезает в верхний свод и края упираются в зубы.',
+        steps: [
+          'Упри кончик языка в бугорок сразу за верхними резцами (не дави в сами зубы, чтобы не наклонять их вперёд).',
+          'Подними переднюю треть и середину языка настолько высоко, насколько позволяет текущая ширина арки без отпечатков зубов по краям.',
+          'Создай лёгкую вакуумную присоску (всасывающее движение), чтобы язык держался за счёт отрицательного давления без спазма.',
+          'Выровняй шею над плечами — выдвинутая вперёд голова механически тянет корень языка вниз.'
+        ],
+        warning: 'Не пытайся впихнуть язык в узкую арку грубой силой и не сжимай челюсти. Перегруз вызывает спазм подъязычных мышц и боль в ВНЧС.'
+      },
+      {
+        id: 'adult-swallow',
+        category: 'face',
+        categoryLabel: 'Челюсть и нёбо',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: '2–4 недели',
+        title: 'Правильное глотание (Adult Swallow)',
+        summary: 'Отключаем давление щёк и губ при каждом глотке (до 2000 раз в день), которое сужает зубные дуги.',
+        steps: [
+          'Сомкни губы спокойно без поджимания внутрь. Зубы в лёгком контакте без стискивания.',
+          'Полностью расслабь щёки — во время глотка они не должны втягиваться.',
+          'Протолкни слюну волнообразным движением языка от кончика к корню вверх по нёбу.',
+          'Тренировка у зеркала: набери глоток воды, слегка растяни губы в улыбке (блокируя щёки) и проглоти только языком.'
+        ],
+        warning: 'Если при глотании напрягается подбородок или двигаются губы — привычка не перестроилась. Отрабатывай с водой 5 минут в день.'
+      },
+      {
+        id: 'chewing-protocol',
+        category: 'face',
+        categoryLabel: 'Челюсть и нёбо',
+        level: 'Средний',
+        levelColor: 'cyan',
+        horizon: '3–12 мес.',
+        title: 'Жевательный протокол и защита ВНЧС',
+        summary: 'Безопасная нагрузка на жевательные мышцы через плотный рацион и жёсткую жвачку без вреда для суставов.',
+        steps: [
+          'Замени мягкую еду на плотную: кусковая говядина, куриное бедро, сырая морковь, твёрдые яблоки, орехи, цельнозерновые сухари.',
+          'Жуй строго равномерно обеими сторонами (50/50), контролируя симметрию нагрузки.',
+          'Если используешь жёсткую жвачку или мастику — начинай с 10–15 минут в день с перерывами только на жевательных зубах.',
+          'В покое расслабляй жевательные мышцы: между верхними и нижними зубами должен оставаться зазор 1–2 мм.'
+        ],
+        warning: 'При появлении щелчков, хруста, боли у уха или заклинивания челюсти немедленно убери жвачку и снизь твёрдость пищи.'
+      },
+      {
+        id: 'ortho-expanders',
+        category: 'face',
+        categoryLabel: 'Челюсть и нёбо',
+        level: 'Врач',
+        levelColor: 'amber',
+        horizon: '4–12 мес.',
+        title: 'Ортодонтия: Марко Росса, ALF и MSE / MARPE',
+        summary: 'Как работают расширители верхней челюсти, почему при этом выравнивают низ и что спрашивать на приёме.',
+        steps: [
+          'Марко Росса / Hyrax: несъёмный аппарат с винтом на верхние зубы. Максимально эффективен до 16–17 лет, пока срединный шов податлив.',
+          'MSE / MARPE: скелетный расширитель на мини-винтах в кости нёба. Применяется у старших подростков и взрослых для разрыва шва без наклона зубов.',
+          'Аппарат ALF: лёгкая проволочная дуга, мягко стимулирующая расширение в связке с работой языка.',
+          'Запрос врачу: проси 3D-снимок КЛКТ, оценку ширины верхней челюсти и план согласования нижней дуги (элайнеры/брекеты).'
+        ],
+        warning: 'Обычные потоковые ортодонты часто отказывают, если зубы ровные. Ищи гнатолога или функционального ортодонта.'
+      },
+      {
+        id: 'night-breathing',
+        category: 'face',
+        categoryLabel: 'Челюсть и нёбо',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: '1–3 недели',
+        title: 'Носовое дыхание и язык во сне',
+        summary: 'Как не спать с открытым ртом ночью и удерживать язык на нёбе без сознательного контроля.',
+        steps: [
+          'Проветривай спальню и поддерживай влажность 45–55%, чтобы слизистая носа не отекала ночью.',
+          'За 15 минут до сна промой нос солевым раствором / физраствором.',
+          'Выбери подушку средней высоты: голова должна лежать ровно, без закидывания назад и без сильного наклона к груди.',
+          'Перед засыпанием приклей язык к нёбу лёгкой вакуумной присоской и расслабь лицо.'
+        ],
+        warning: 'Не используй тейп для губ, если нос заложен, есть насморк или чувство нехватки воздуха.'
+      },
+
+      // --- LEAN & DEBLOATING ---
+      {
+        id: 'face-debloat',
+        category: 'lean',
+        categoryLabel: 'Сушка и деблоатинг',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: '3–14 дней',
+        title: 'Деблоатинг лица: убираем утреннюю отёчность',
+        summary: 'Как слить лишнюю межклеточную воду с щёк и подбородка через баланс калия, натрия и лимфодренаж.',
+        steps: [
+          'Баланс калия и натрия: убери фастфуд, снеки и соусы с избытком соли; добавь источники калия (бананы, картофель, шпинат, авокадо, курага).',
+          'Пей достаточно чистой воды (30–35 мл на 1 кг веса) — при обезвоживании организм сильнее задерживает жидкость.',
+          'Утром после пробуждения: контрастное умывание прохладной водой + 10 минут лёгкой ходьбы или разминки для запуска лимфотока.',
+          'Не ешь солёное и быстрые углеводы за 3 часа до сна.'
+        ],
+        warning: 'Никогда не используй аптечные диуретики (мочегонные) для сушки лица — это сбивает электролиты и бьёт по почкам и сердцу.'
+      },
+      {
+        id: 'fat-loss-jawline',
+        category: 'lean',
+        categoryLabel: 'Сушка и деблоатинг',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: '6–16 недель',
+        title: 'Снижение процента жира для чёткой линии челюсти',
+        summary: 'Никакой мьюинг не откроет углы челюсти и скулы, если процент жира выше 18–20%. Безопасная сушка без потери мышц.',
+        steps: [
+          'Создай умеренный дефицит калорий: минус 300–450 ккал от уровня поддержки (оптимальный темп потери веса — 0.4–0.7 кг в неделю).',
+          'Держи высокий белок: 1.8–2.2 г на кг веса тела, чтобы сохранить мышечную массу и сытость.',
+          'Делай 8 000–12 000 шагов ежедневно — ходьба жжёт калории без скачков кортизола и зверского аппетита.',
+          'Сохраняй силовые тренировки 3 раза в неделю, не урезая рабочие веса без необходимости.'
+        ],
+        warning: 'Жёсткие диеты на 1200 ккал поднимают кортизол, вызывают отёки лица и срывы.'
+      },
+      {
+        id: 'lean-bulk',
+        category: 'lean',
+        categoryLabel: 'Сушка и деблоатинг',
+        level: 'Средний',
+        levelColor: 'cyan',
+        horizon: '3–8 мес.',
+        title: 'Чистый набор массы (Lean Bulk) без залитого лица',
+        summary: 'Как расти в плечах и спине, не превращая лицо в круглый шар от избытка сахара и воды.',
+        steps: [
+          'Держи минимальный профицит: +200–300 ккал к поддержке (прибавка 0.8–1.2 кг в месяц).',
+          'Набирай углеводы из сложных источников: гречка, рис, овсянка, картофель, макароны твёрдых сортов вместо сладкой выпечки.',
+          'Держи жиры на уровне 0.8–1 г/кг (яйца, жирная рыба, орехи, оливковое масло) для нормальной выработки гормонов.',
+          'Контролируй талию: если талия растёт быстрее, чем силовые показатели — урежь 150 ккал за счёт углеводов.'
+        ],
+        warning: '«Грязный набор» на фастфуде даёт в основном висцеральный жир и хроническую отёчность лица.'
+      },
+      {
+        id: 'sleep-cortisol',
+        category: 'lean',
+        categoryLabel: 'Сушка и деблоатинг',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: 'Постоянно',
+        title: 'Сон и кортизол: влияние на мешки под глазами и кожу',
+        summary: 'Хронический недосып повышает кортизол, задерживает воду в лице и разрушает коллаген.',
+        steps: [
+          'Фиксированное время подъёма каждый день (разброс не более 40 минут даже в выходные).',
+          'Минимум 7.5–8.5 часов сна в тёмной прохладной комнате (18–20°C).',
+          'Убери кофеин за 8–10 часов до сна, чтобы не резать фазу глубокого сна.',
+          'За 45 минут до сна переведи экраны в тёплый ночной режим и снизь яркость.'
+        ],
+        warning: 'При сне менее 6 часов в сутки даже идеальный дефицит калорий приводит к потере мышц вместо жира.'
+      },
+
+      // --- BODY & POSTURE ---
+      {
+        id: 'neck-posture',
+        category: 'body',
+        categoryLabel: 'Тело и V-taper',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: '4–10 недель',
+        title: 'Устранение компьютерной шеи (Forward Head Posture)',
+        summary: 'Выдвинутая вперёд голова визуально стирает угол челюсти и создаёт второй подбородок даже у худых.',
+        steps: [
+          'Подними монитор на уровень глаз и не опускай подбородок к груди при просмотре телефона.',
+          'Chin Tucks (втягивание подбородка): стоя у стены, мягко задвинь голову назад, вытягивая макушку вверх. 3 подхода по 10 повторений с паузой 5 сек.',
+          'Растяжка грудных мышц в дверном проёме по 40 секунд на каждую сторону (убирает сутулость плеч).',
+          'Укрепление середины спины: тяга горизонтального блока, разведения гантелей в наклоне, Y-T-W подъёмы.'
+        ],
+        warning: 'Делай Chin Tucks плавно, без боли и хруста в шейном отделе позвоночника.'
+      },
+      {
+        id: 'vtaper-physique',
+        category: 'body',
+        categoryLabel: 'Тело и V-taper',
+        level: 'Средний',
+        levelColor: 'cyan',
+        horizon: '4–12 мес.',
+        title: 'Эстетичный силуэт (V-taper): плечи, спина, талия',
+        summary: 'Визуальную эстетику тела создаёт не огромный вес, а соотношение ширины плеч к узкой талии.',
+        steps: [
+          'Приоритет на среднюю и заднюю дельту: махи гантелями в стороны (3–4 подхода по 12–18 повторений с чистой техникой) 2 раза в неделю.',
+          'Ширина спины: подтягивания широким/средним хватом и тяга верхнего блока с акцентом на широчайшие.',
+          'Верх груди: жим гантелей или штанги на наклонной скамье (30°) вместо бесконечного плоского жима.',
+          'Не перекачивай косые мышцы живота тяжёлыми боковыми наклонами — это визуально расширяет талию.'
+        ],
+        warning: 'Прогрессируй в весах постепенно, сохраняя контроль негативной фазы, чтобы не травмировать вращательную манжету плеча.'
+      },
+      {
+        id: 'neck-training',
+        category: 'body',
+        categoryLabel: 'Тело и V-taper',
+        level: 'Средний',
+        levelColor: 'cyan',
+        horizon: '2–6 мес.',
+        title: 'Безопасная тренировка шеи для мужского силуэта',
+        summary: 'Умеренно развитая шея (равная по ширине линии челюсти) радикально меняет восприятие лица и посадки футболок.',
+        steps: [
+          'Начинай исключительно с собственного веса (лежа на скамье: сгибания и разгибания головы) без блинов на голове.',
+          'Работай в высоком диапазоне повторений (15–25 раз) в плавном подконтрольном темпе без рывков.',
+          'Делай 2–3 подхода 2 раза в неделю в конце основной тренировки.',
+          'Обязательно сочетай с Chin Tucks, чтобы не усугубить выдвижение шеи вперёд.'
+        ],
+        warning: 'Никаких борцовских мостов на голове и резких рывков с тяжёлыми весами — риск травмы шейных дисков.'
+      },
+
+      // --- GROOMING: SKIN & HAIR ---
+      {
+        id: 'skincare-base',
+        category: 'grooming',
+        categoryLabel: 'Кожа и волосы',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: '3–6 недель',
+        title: 'Базовый уход за кожей: очищение, барьер и SPF',
+        summary: 'Фундамент чистой кожи без 10 бесполезных банок: убираем жирный блеск, шелушения и фотостарение.',
+        steps: [
+          'Утро и вечер: мягкий гель или пенка для умывания по типу кожи (без агрессивного мыла и спирта, которые сушат и провоцируют ещё больше сала).',
+          'Увлажнение: лёгкий некомедогенный крем с церамидами, ниацинамидом или гиалуроновой кислотой сразу после умывания.',
+          'Утро перед выходом на улицу: солнцезащитный крем SPF 30–50 (защищает от пигментации, постакне и ранних морщин).',
+          'Меняй наволочку подушки каждые 3–4 дня и не трогай лицо руками в течение дня.'
+        ],
+        warning: 'Не умывайся горячей водой и не три лицо жёсткими скрабами — это разрушает липидный барьер.'
+      },
+      {
+        id: 'skincare-actives',
+        category: 'grooming',
+        categoryLabel: 'Кожа и волосы',
+        level: 'Продвинутый',
+        levelColor: 'cyan',
+        horizon: '6–12 недель',
+        title: 'Активы против чёрных точек, акне и неровной текстуры',
+        summary: 'Как грамотно подключить салициловую кислоту (BHA) и ретинол без ожогов и раздражения.',
+        steps: [
+          'Салициловая кислота 2% (BHA): 2–3 раза в неделю вечером на сухую кожу — растворяет сальные пробки в порах и убирает чёрные точки.',
+          'Ретинол (начинать с 0.2%–0.3%): 2 раза в неделю на ночь для обновления кожи, сужения пор и сглаживания постакне.',
+          'Правило разделения: не смешивай кислоты и ретинол в один вечер — чередуй их с днями простого увлажнения.',
+          'При использовании ретинола утренний SPF 50 становится строго обязательным.'
+        ],
+        warning: 'Вводи активы по одному с интервалом в 2 недели. При сильном шелушении сделай паузу на 4–5 дней и оставь только увлажнение.'
+      },
+      {
+        id: 'hair-volume-cut',
+        category: 'grooming',
+        categoryLabel: 'Кожа и волосы',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: 'Сразу / 1 мес.',
+        title: 'Волосы: подбор стрижки под форму лица и объёмная укладка',
+        summary: 'Как визуально сбалансировать вытянутое или круглое лицо, добавить текстуру и убрать «прилизанность».',
+        steps: [
+          'Подбор формы: для узкого/вытянутого лица оставляй объём по бокам (средняя длина, текстурный кроп, шторы/flow); для круглого — добавляй высоту сверху и убирай бока.',
+          'Мытьё и сушка: мой голову тёплой (не горячей) водой, суши феном с поднятием корней пальцами или скелетной расчёской.',
+          'Стайлинг: на сухие волосы нанеси текстурирующую пудру у корней для объёма и матовую глину/пасту на кончики для разделения прядей (без жирного блеска геля).',
+          'Если делаешь окрашивание или осветление — обязательно добавляй увлажняющую маску или кондиционер после каждого мытья.'
+        ],
+        warning: 'Не используй дешёвые лаки и мокрые гели на тонких волосах — они склеивают пряди и подчёркивают залысины.'
+      },
+      {
+        id: 'brows-lips',
+        category: 'grooming',
+        categoryLabel: 'Кожа и волосы',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: '3–7 дней',
+        title: 'Брови, губы и мелкие детали лица',
+        summary: 'Детали, которые сразу делают лицо более ухоженным и выразительным без лишних затрат.',
+        steps: [
+          'Губы: используй обычный восстанавливающий бальзам с пантенолом или ланолином на ночь, чтобы убрать сухость и трещины (не облизывай губы на ветру).',
+          'Брови: убери лишние волоски на переносице и сильно выбивающиеся снизу, сохраняя естественную прямую и густую форму (не перещипывай в ниточку).',
+          'Если брови слишком светлые и теряются на лице — раз в месяц можно делать лёгкое тонирование у мастера в тон корней волос.',
+          'Гигиена полости рта: чистка 2 раза в день + скребок для языка утром (убирает налёт и улучшает свежесть).'
+        ],
+        warning: 'Не выбривай брови бритвой сверху — легко испортить естественную линию роста.'
+      },
+
+      // --- STYLE & PHOTO ---
+      {
+        id: 'style-proportions',
+        category: 'style',
+        categoryLabel: 'Стиль и фото',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: 'Сразу',
+        title: 'Пропорции в одежде: визуальный рост и широкие плечи',
+        summary: 'Как с помощью правильного кроя, посадки плеч и обуви улучшить силуэт на 2 балла за один день.',
+        steps: [
+          'Правило третей: избегай слишком длинных футболок и худи до середины бедра — они визуально укорачивают ноги. Верх должен заканчиваться на уровне тазовой кости.',
+          'Плечевой шов: в классике и базовых футболках шов сидит строго на краю плеча; в оверсайзе выбирай плотный хлопок (240+ г/м²), который держит форму, а не висит тряпкой.',
+          'Брюки и джинсы: прямой или слегка свободный крой (straight / relaxed) создаёт ровную вертикаль ног, в отличие от обтягивающих скинни.',
+          'Обувь и цвета: монохромные сочетания (низ и обувь в близкой гамме) + подошва 3–4 см визуально добавляют 4–5 см роста.'
+        ],
+        warning: 'Избегай кричащих принтов и логотипов на всю грудь — чистые базовые цвета (чёрный, графит, белый, олива, тёмно-синий) всегда выглядят дороже.'
+      },
+      {
+        id: 'photo-protocol',
+        category: 'style',
+        categoryLabel: 'Стиль и фото',
+        level: 'База',
+        levelColor: 'emerald',
+        horizon: 'Раз в 30 дней',
+        title: 'Фото-протокол отслеживания прогресса без искажений',
+        summary: 'Почему фронталка с близкого расстояния уродует пропорции лица и как правильно фиксировать изменения.',
+        steps: [
+          'Фокусное расстояние: не снимай лицо на широкоугольную фронталку в упор (она раздувает нос и сужает челюсть). Отойди на 1.5–2 метра и используй зум 2x.',
+          'Уровень камеры: держи телефон строго на уровне глаз (для фас и строгого профиля 90°), не задирай и не опускай камеру.',
+          'Свет: встань лицом к окну с рассеянным дневным светом. Все последующие фото делай у того же окна в то же время дня.',
+          'Нейтральная мимика: расслабь лоб и губы, сомкни зубы в лёгком контакте, язык на нёбе, шея ровно.'
+        ],
+        warning: 'Сравнивай фото не чаще 1 раза в 3–4 недели — ежедневное разглядывание себя в зеркале искажает восприятие.'
+      }
+    ];
+
+    // ==================== DATA: EXTENDED LIBRARY ====================
+    const CAT_LABELS = {
+      face: 'Челюсть и нёбо', lean: 'Сушка и деблоатинг', body: 'Тело и V-taper', grooming: 'Кожа и волосы',
+      style: 'Стиль и фото', train: 'Упражнения и план', nutrition: 'Питание', recovery: 'Сон и психика', myths: 'Мифы и безопасность'
+    };
+    const LVL = { 'База': 'emerald', 'Средний': 'cyan', 'Продвинутый': 'cyan', 'Врач': 'amber' };
+    function P(id, category, level, horizon, title, summary, steps, warning) {
+      return { id, category, categoryLabel: CAT_LABELS[category], level, levelColor: LVL[level], horizon, title, summary, steps, warning };
+    }
+
+    const EXTRA = [
+      // ---------- ЧЕЛЮСТЬ И НЁБО ----------
+      P('jaw-relax', 'face', 'База', '1–3 недели', 'Расслабление челюсти: «губы вместе, зубы врозь»',
+        'Постоянное стискивание зубов перегружает жевательные мышцы и ВНЧС. Учимся держать покой, а не напряжение.',
+        ['Правильный покой: губы закрыты, язык на нёбе, между зубами зазор 1–2 мм. Зубы касаются только при глотании и еде.',
+         'Поставь напоминания на телефон 5–6 раз в день: «проверь челюсть». Если зубы сжаты — разожми и опусти нижнюю челюсть.',
+         'Проверка: скажи букву «М» и замри — именно такое положение губ и зубов должно быть в покое.',
+         'Вечером 2 минуты: приложи пальцы к скулам под глазами, открой рот на 1 см и медленно подвигай челюстью вперёд-назад без боли.'],
+        'Если по утрам болит челюсть или голова, а зубы стёрты — возможен бруксизм. Покажись стоматологу (часто помогает ночная капа).'),
+      P('masseter-massage', 'face', 'База', '1–2 недели', 'Самомассаж жевательных мышц и висков',
+        'Снимает зажимы после стресса и жёсткой пищи, уменьшает ощущение «каменных» щёк и головные боли напряжения.',
+        ['Разогрей ладони. Найди жевательную мышцу: сожми зубы и нащупай бугор у угла челюсти, потом расслабь.',
+         'Мягко круговыми движениями пальцев массируй мышцу 60 секунд с каждой стороны, двигаясь от скулы вниз к углу челюсти.',
+         'Так же 30 секунд проработай височные мышцы (над ушами) лёгким давлением.',
+         'Заверши: открой рот на комфортную ширину 5 раз без щелчков. Делай вечером или после учёбы за столом.'],
+        'Давление должно быть комфортным. Не массируй воспалённую кожу с прыщами и не дави на сустав перед ухом.'),
+      P('tongue-drills', 'face', 'База', '4–8 недель', 'Упражнения для языка: сила и контроль',
+        'Тренируем мышцы языка так же, как любую другую: больше контроля — легче держать правильную позу и глотать.',
+        ['Подъём: прижми кончик языка к бугорку за резцами и мягко «щёлкни» языком по нёбу 20 раз (звук как у цоканья).',
+         'Скольжение: кончик языка у резцов, медленно веди его по средней линии нёба назад до границы мягкого нёба и обратно, 10 раз.',
+         'Подбородок-тест: положи палец под подбородок, прижми язык к нёбу — если под пальцем твердеет мышца, язык работает правильно.',
+         'Упражнение «ложка»: слегка прижми язык к чайной ложке, удерживая ровную линию губ. 3 раза по 20 секунд.'],
+        'Не делай упражнения до боли и судорог в подъязычной области. 5 минут в день достаточно.'),
+      P('lip-seal', 'face', 'База', '2–6 недель', 'Смыкание губ без напряжения подбородка',
+        'Если рот постоянно приоткрыт, язык лежит внизу, а подбородок «сморщен» при закрытии, это признак слабого губного замыкания.',
+        ['Закрывай губы мягко: нижняя губа не втягивается, на подбородке нет «ямочек» и складок.',
+         'Упражнение с пуговицей: зажми пуговицу на нитке губами за зубами и слегка потяни нить. 10 повторений по 5 секунд.',
+         'Вдох и выдох только через нос во время работы за столом. Поставь стикер «нос» рядом с монитором.',
+         'Если нос часто заложен — сначала реши это (промывания, консультация ЛОР), а не заклеивай рот.'],
+        'Не заставляй себя дышать носом при заложенности — сначала лечи причину (аллергия, искривление перегородки, аденоиды).'),
+      P('diaphragm-breathing', 'face', 'База', '2–4 недели', 'Диафрагмальное дыхание и спокойный выдох',
+        'Правильное дыхание снижает напряжение шеи и плеч, которое тянет голову вперёд и портит профиль.',
+        ['Ляг на спину, колени согнуты. Одну руку на грудь, другую на живот.',
+         'Вдох носом на 4 секунды: рука на животе поднимается, грудь почти неподвижна.',
+         'Выдох носом или через слегка сжатые губы на 6 секунд. Живот опускается.',
+         'Делай 5 минут вечером. Потом переноси дыхание на сидя и стоя. Плечи не поднимай.'],
+        'Если закружилась голова — вернись к обычному дыханию и снизь темп. Не форсируй задержки дыхания.'),
+      P('sleep-position', 'face', 'База', '1–2 недели', 'Поза сна: шея, лицо и отёки',
+        'Поза и подушка влияют на шею, носовое дыхание и утреннюю отёчность лица.',
+        ['Лучшая поза для шеи и лица: на спине или на боку с подушкой такой высоты, чтобы шея была на одной линии с позвоночником.',
+         'Не спи лицом в подушку и не подкладывай кулак под щёку: это давит на челюсть и создаёт асимметрию.',
+         'Если спишь на боку, чередуй стороны, а подушку выбирай не слишком мягкую.',
+         'Слегка приподними голову (1 лишняя тонкая подушка) если по утрам лицо отекает.'],
+        'Резкие смены позы не нужны: если комфортно только на животе, начинай с чередования, а не с запретов.'),
+      P('asymmetry-habits', 'face', 'База', '1–3 мес.', 'Привычки, которые создают асимметрию лица',
+        'Небольшая асимметрия есть у всех. Но привычки способны усиливать перекос и перегружать одну сторону.',
+        ['Жуй на обе стороны. Если замечаешь, что всегда работает одна, сознательно переключайся каждые 5–10 укусов.',
+         'Не подпирай щёку кулаком, не клади телефон между ухом и плечом, не носи сумку всегда на одном плече.',
+         'Спи в чередующихся позах, сиди с ровной нагрузкой на обе ягодицы, не закидывай ногу на ногу часами.',
+         'Раз в месяц сравнивай фото по фото-протоколу, а не мнение в зеркале: зеркало искажает сильнее камеры.'],
+        'Лёгкая асимметрия нормальна. Если она резко усилилась, есть боль или щелчки — это повод показаться стоматологу или неврологу.'),
+      P('orthodontist-choice', 'face', 'Врач', '1 визит', 'Как выбрать ортодонта и что спросить на приёме',
+        'Хороший специалист объяснит план, риски и альтернативы, а не просто поставит брекеты.',
+        ['Ищи ортодонта с опытом в расширении челюстей, функциональных аппаратах и работе со взрослыми и подростками отдельно.',
+         'Спроси: какая причина проблемы (скелет, зубы, привычки), какие есть варианты и что будет, если ничего не делать.',
+         'Попроси показать фото «до/после» из его практики и озвучить сроки, этапы, цену всего лечения и ретенции.',
+         'Бери второе мнение: хороший врач не обидится. Любые аппараты ставит только врач после диагностики (КЛКТ, ортопантомограмма).'],
+        'Не заказывай аппараты и «домашние расширители» в интернете. Самолечение может повредить зубы, дёсны и корни.'),
+      P('retainers', 'face', 'Врач', 'После лечения', 'Ретейнеры: как не потерять результат после брекетов',
+        'Зубы стремятся вернуться назад. Ретенция закрепляет результат лечения.',
+        ['Носи ретейнер ровно по схеме врача: сначала почти постоянно, затем ночами.',
+         'Чисти ретейнер мягкой щёткой и прохладной водой, не кипяти и не оставляй на солнце или батарее.',
+         'Если ретейнер жмёт или не садится — сразу напиши врачу, не жди месяц.',
+         'Держи запасной вариант: ретейнеры теряют и ломают. Не откладывай замену.'],
+        'Пропуск ретенции на несколько месяцев может вернуть зубы в прежнее положение, и лечение пойдёт насмарку.'),
+      P('teeth-care', 'face', 'База', 'Постоянно', 'Зубы и улыбка: уход, чистка и безопасное отбеливание',
+        'Здоровые зубы и свежее дыхание дают больше эффекта, чем любые «хаки» для лица.',
+        ['Чисти зубы 2 раза в день по 2 минуты пастой с фтором. Меняй щётку каждые 3 месяца.',
+         'Ежедневно используй зубную нить или ирригатор, а раз в 6 месяцев делай профессиональную гигиену у стоматолога.',
+         'Сократи сладкие газировки, энергетики и конфеты между приёмами пищи: это основной источник кариеса.',
+         'Отбеливание делай только у стоматолога или по его рекомендации. Домашние абразивные пасты с углём стирают эмаль.'],
+        'Не используй соду, лимон и уголь для «отбеливания»: они повреждают эмаль, зубы становятся чувствительными и желтеют ещё сильнее.'),
+
+      // ---------- СУШКА И ДЕБЛОАТИНГ ----------
+      P('bloating-gut', 'lean', 'База', '1–2 недели', 'Вздутие живота и отёчность: пищеварение и лицо',
+        'Газообразование и задержка воды часто идут вместе. Простые правила снижают оба симптома.',
+        ['Ешь медленно и тщательно жуй, не глотай воздух, не пей газировку и жвачку без нужды.',
+         'Добавь клетчатку постепенно: овощи, овсянка, бобовые. Резкий скачок даёт вздутие.',
+         'Выясни, не реагируешь ли ты на лактозу или шипучие напитки, исключая один продукт на 2 недели.',
+         'Пей воду между приёмами пищи, а не большими порциями во время еды.'],
+        'Постоянные боли в животе, кровь в стуле или резкая потеря веса — к врачу, а не к хитростям с питанием.'),
+      P('sodium-potassium', 'lean', 'База', '3–7 дней', 'Натрий и калий: как не пересолить и не недосолить',
+        'Соль нужна организму. Проблема в избытке снеков, колбас и фастфуда, а не в щепотке дома.',
+        ['Читай этикетки: ориентир для взрослого до 5 г соли в день (~2 г натрия). Колбасы, чипсы, соусы и лапша быстрого приготовления дают много.',
+         'Готовь дома: так ты управляешь солью. Приправляй специями, лимоном, травами.',
+         'Калий из еды: картофель, бананы, фасоль, шпинат, авокадо, йогурт, рыба.',
+         'Резко не обрезай соль при тренировках в жару: нужен баланс, а не нулевой натрий.'],
+        'Не принимай калийные таблетки без назначения врача: избыток калия опасен для сердца.'),
+      P('water-timing', 'lean', 'База', 'Постоянно', 'Вода: сколько пить и когда',
+        'Недостаток воды и обилие кофеина дают тусклую кожу и «затёкшее» лицо.',
+        ['Ориентир: цвет мочи светло-соломенный. Это лучший индикатор, а не жёсткая цифра литров.',
+         'Стакан воды после пробуждения и по стакану к каждому приёму пищи. Больше пей в жару и при тренировках.',
+         'Вечером не «заливайся» перед сном: последние порции за 1–2 часа, чтобы не просыпаться ночью.',
+         'Сладкие напитки и энергетики не считаются водой: замени их водой, чаем без сахара, газировкой без добавок.'],
+        'Пить очень много воды (5+ литров) опасно для электролитного баланса. Не гонись за рекордами.'),
+      P('alcohol-vape-face', 'lean', 'База', 'Постоянно', 'Алкоголь, вейп и энергетики: что они делают с лицом',
+        'Всё это бьёт по коже, сну, дёснам и росту. Лучшее решение для внешности — не начинать.',
+        ['Алкоголь обезвоживает, нарушает сон и расширяет сосуды: утром лицо отёкшее и красное.',
+         'Никотин (включая вейпы) сужает сосуды, ухудшает кожу, цвет лица, заживление прыщей и состояние дёсен.',
+         'Энергетики содержат много кофеина и сахара: сердцебиение, тревога, плохой сон и кожа.',
+         'Если уже пробуешь: поговори с родителями, врачом или школьным психологом. Есть бесплатные линии помощи и приложения для отказа.'],
+        'Никотин и алкоголь вредны для подростков особенно сильно. Если не получается бросить, это не слабость, а зависимость. Обращайся за помощью.'),
+      P('step-plan', 'lean', 'База', '2–8 недель', 'Шаги: как выйти на 8–10 тысяч без насилия над собой',
+        'Ходьба самый мягкий способ улучшить форму, настроение, сон и лимфоток.',
+        ['Измерь текущую норму 3 дня подряд, потом добавляй по 1000 шагов в неделю.',
+         'Привязывай ходьбу к привычкам: пешком до школы или остановку раньше, прогулка после обеда на 15 минут.',
+         'Слушай подкасты, аудиокниги или музыку: время летит быстрее.',
+         'Не компенсируй шаги едой: «нагулял, значит можно всё» ломает результат.'],
+        'Обувь должна быть удобной. Боль в стопах, коленях или голенях — сигнал снизить нагрузку.'),
+
+      // ---------- ТЕЛО И УПРАЖНЕНИЯ ----------
+      P('warmup', 'train', 'База', '8–10 мин', 'Разминка перед тренировкой',
+        'Короткая разминка снижает риск травм и улучшает рабочие веса в первых подходах.',
+        ['Суставная разминка 2 минуты: вращения шеей (мягко), плечами, локтями, запястьями, тазом, коленями.',
+         'Динамика 3 минуты: махи руками, выпады на месте, приседания с весом тела, «кошка-корова».',
+         'Специфика: 1–2 лёгких подхода в первом упражнении с 40–60% рабочего веса.',
+         'Не растягивайся долго до силовой: длинная статика снижает силу. Растяжка лучше после тренировки.'],
+        'Если сустав «стреляет» или болит остро, пропусти упражнение и замени вариантом без боли.'),
+      P('pushup-progression', 'train', 'База', '4–12 недель', 'Отжимания: от нуля до 30 повторений',
+        'Лучшее упражнение для груди, плеч и трицепса без инвентаря. Прогрессия подходит новичкам.',
+        ['Этап 1: отжимания от стены или от высокой опоры (стол, подоконник). 3 подхода по 12–15, потом ниже опора.',
+         'Этап 2: отжимания от скамьи или стула, потом с колен на полу. 3 подхода по 10–12.',
+         'Этап 3: классические. Корпус как доска, локти под 45° к корпусу, грудь почти до пола, выдох на подъёме.',
+         'Этап 4: ноги на возвышении, медленный негатив (3 секунды вниз), пауза внизу, затем с доп. весом.'],
+        'Не прогибай поясницу и не разводи локти на 90°: это нагружает плечевой сустав. Дошёл до 12 чистых повторений — усложняй.'),
+      P('pullup-progression', 'train', 'Средний', '2–6 мес.', 'Подтягивания: путь до первого повторения',
+        'Главное упражнение для ширины спины. Если сейчас не получается ни одного, идём по ступеням.',
+        ['Австралийские подтягивания (тело под перекладиной, ноги на полу): 3 подхода по 8–12.',
+         'Негативные подтягивания: запрыгни в верхнюю точку и медленно опускайся 4–5 секунд. 3–5 повторений по 3–4 подхода.',
+         'С резинкой или тренажёром-гравитроном, постепенно снижая помощь.',
+         'Первое чистое подтягивание: лопатки вниз и к центру, подбородок над перекладиной, без раскачки. Растяни до 3×5–8, потом меняй хваты.'],
+        'Не висни на выпрямленных плечах без активных лопаток. Если болят локти, снизь объём и дай паузу 2–3 дня.'),
+      P('lat-pulldown-row', 'train', 'База', '4–12 недель', 'Тяга верхнего блока и горизонтальная тяга',
+        'Если нет турника, эти упражнения дают то же. Спина становится шире, осанка лучше.',
+        ['Тяга верхнего блока: хват чуть шире плеч, потяни к верху груди, локти вниз, лопатки сводятся. 3×10–12.',
+         'Горизонтальная тяга: спина прямая, локти вдоль корпуса, тяни к низу груди. Пауза 1 секунда в сжатии. 3×10–12.',
+         'Не раскачивай корпус: вес должен быть таким, чтобы ты контролировал каждую фазу.',
+         'Добавляй 1–2 повтора или 1–2 кг каждые 1–2 недели.'],
+        'Не тяни за голову и не откидывайся сильно назад: это перегружает шею и поясницу.'),
+      P('face-pull', 'train', 'База', '4–8 недель', 'Face pull и задняя дельта: плечи и осанка',
+        'Лёгкое упражнение, которое «открывает» плечи, разгружает шею и делает вид сзади и сбоку шире.',
+        ['Установи блок на уровне лица, возьми канат двумя руками.',
+         'Тяни канат к лицу, разводя руки в стороны: локти выше кистей, лопатки сводятся.',
+         'В конце удержи 1 секунду и медленно верни. 3×15–20 с лёгким весом.',
+         'Без блока: разведения гантелей в наклоне или с резинкой. Делай 2–3 раза в неделю.'],
+        'Вес должен быть лёгким. Если подключается шея и «сгорает» трапеция, снижай нагрузку.'),
+      P('squat-basics', 'train', 'База', '4–10 недель', 'Приседания: техника для новичков',
+        'База для ног, ягодиц и корпуса, лучшего прироста гормонального фона и общей силы.',
+        ['Стопы на ширине плеч или чуть шире, носки слегка наружу. Вес на всю стопу.',
+         'Глубоко вдохни в живот, напряги пресс, колени двигаются по направлению носков, таз назад-вниз.',
+         'Приседай до комфортной глубины (бёдра параллельно полу или ниже), спина нейтральная, пятки не отрываются.',
+         'Начни с приседаний с весом тела и кубком (гоблет) с гантелью. Только после освоения добавляй штангу.'],
+        'Не приседай с тяжёлой штангой без страховки и без освоенной техники. Колени заваливаются внутрь — снизь вес.'),
+      P('rdl', 'train', 'Средний', '4–12 недель', 'Румынская тяга: задняя цепь и осанка',
+        'Укрепляет ягодицы, бицепс бедра и разгибатели спины. Помогает держать спину прямой.',
+        ['Стопы на ширине таза, колени слегка согнуты и «зафиксированы», гантели или штанга у бёдер.',
+         'Отводи таз назад, спина прямая, штанга скользит вдоль ног до середины голени (или пока чувствуешь растяжение).',
+         'Вернись, выталкивая бёдра вперёд и сжимая ягодицы. Не переразгибайся в пояснице.',
+         '3×8–12 с лёгким весом сначала. Для обучения возьми палку вдоль спины.'],
+        'Если спина округляется — вес слишком большой или амплитуда слишком глубокая. Остановись на комфортной глубине.'),
+      P('ohp', 'train', 'Средний', '4–12 недель', 'Жим стоя над головой и дельты',
+        'Строит плечи и силу верха тела. Сочетай с боковыми махами для ширины.',
+        ['Стопы на ширине плеч, ягодицы и пресс напряжены, гантели на уровне плеч.',
+         'Жми вверх по лёгкой дуге, голова слегка уходит назад и возвращается «под» гриф/гантели.',
+         'Не прогибай поясницу: если прогибаешься — вес слишком большой или нужен жим сидя.',
+         '3–4 подхода по 6–10 повторений. Делай 1–2 раза в неделю.'],
+        'При щелчках и острой боли в плече замени на жим на наклонной скамье или жим «Арнольда» с лёгкими весами.'),
+      P('core-plank', 'train', 'База', '4–8 недель', 'Пресс и кор: планка, dead bug и ролик',
+        'Сильный кор стабилизирует осанку и защищает поясницу. Накачанные косые на V-taper не нужны, нужна стабильность.',
+        ['Планка на предплечьях: корпус прямой, ягодицы напряжены, 3×30–60 секунд.',
+         'Dead bug: лёжа на спине, поясница прижата, поочерёдно вытягивай противоположные руку и ногу. 3×10.',
+         'Подъём ног в висе или на полу, акцент на скручивание таза, 3×8–12.',
+         'Ролик для пресса с колен: с небольшой амплитудой и без прогиба поясницы.'],
+        'Поясница не должна болеть. Если «жжёт» поясница, а не пресс — упрости упражнение.'),
+      P('home-dumbbell', 'train', 'База', '8–16 недель', 'Домашняя программа: пара гантелей и турник',
+        'Если зала нет, этого достаточно для прогресса в течение нескольких месяцев.',
+        ['День А (верх): отжимания 3×макс, подтягивания или тяга гантели в наклоне 4×8–12, жим гантелей стоя 3×10, махи в стороны 3×15.',
+         'День Б (низ + кор): приседания гоблет 4×10–15, румынская тяга с гантелями 3×10, выпады 3×10 на ногу, планка 3×45 с.',
+         'Чередуй А-Б-А в одну неделю и Б-А-Б в другую, 3 раза в неделю с днём отдыха между.',
+         'Прогресс: больше повторений, медленнее негатив, паузы внизу, усложнённые варианты и больше веса.'],
+        'Если гантели лёгкие, замедляй повторения и добавляй паузы вместо рывков. Не гонись за весом ценой техники.'),
+      P('beginner-fullbody', 'train', 'База', '3 мес.', 'Программа для новичка: full body 3 раза в неделю',
+        'Простая схема на первые 3–6 месяцев: чаще тренируем каждую мышцу, проще осваивается техника.',
+        ['Понедельник/среда/пятница. Каждая тренировка: приседание, жим (гантелей лёжа или отжимания), тяга (блок или подтягивания), плечи/руки и кор.',
+         'Схема: 3 подхода по 8–12 повторений, отдых 90–120 секунд между подходами. Последние 1–2 повтора «тяжёлые», но чистые.',
+         'Прогрессия: когда делаешь все подходы по верхней границе повторений, добавляй вес на 2,5 кг.',
+         'Веди дневник: упражнение, вес, повторения. Что записано, то растёт.'],
+        'Не меняй программу каждую неделю. Для результата нужен прогресс в одной и той же схеме хотя бы 8–12 недель.'),
+      P('ppl-split', 'train', 'Продвинутый', '3–12 мес.', 'Сплит Push/Pull/Legs для подготовленных',
+        'Когда full body стал мал, сплит позволяет добавить объёма на каждую группу мышц.',
+        ['Push: жим лёжа/гантелей, жим на наклонной, жим над головой, махи, трицепс.',
+         'Pull: подтягивания или тяга блока, горизонтальная тяга, face pull, бицепс.',
+         'Legs: приседания, румынская тяга, жим ногами, ягодичный мост, икры.',
+         'Делай 3–6 дней в неделю по схеме, например П-Т-Н-отдых-П-Т-Н. Объём на группу 10–16 подходов в неделю.'],
+        'Если сон и питание в минусе, лишние дни тренировок только ухудшат результат. Лучше меньше, но с восстановлением.'),
+      P('progressive-overload', 'train', 'База', 'Постоянно', 'Прогрессия нагрузок: как расти без застоя',
+        'Мышцы растут, когда нагрузка постепенно увеличивается. Это главный принцип любого плана.',
+        ['Выбери метрику: вес, повторения, качество техники или темп. Увеличивай одну за раз.',
+         'Двойная прогрессия: ставь диапазон (например, 8–12). Когда закрываешь 12 во всех подходах, добавляй вес.',
+         'Используй RPE: подход должен заканчиваться за 1–3 повтора до отказа, а не в «ноль» каждый раз.',
+         'Каждые 6–8 недель делай разгрузку на 1 неделю: объём -40%, вес чуть ниже.'],
+        'Если застой больше 4 недель, проверь сон, калории и белок. Часто проблема не в программе, а в восстановлении.'),
+      P('mobility-shoulder', 'train', 'База', '4 недели', 'Подвижность плеч и грудного отдела',
+        'Скованные плечи и «горб» мешают жимам и портят осанку. 10 минут в день возвращают амплитуду.',
+        ['Wall slides: спина и руки у стены, скользи руками вверх-вниз, не отрывая поясницу. 2×10.',
+         'Thread the needle на четвереньках: рука проходит под корпусом, вращение грудного отдела. 2×8 на сторону.',
+         'Открытие книги: лёжа на боку, ноги согнуты, раскрывай верхнюю руку в сторону. 2×8.',
+         'Растяжка малой грудной в проёме двери: 2×40 секунд на каждую сторону.'],
+        'Растяжка не должна вызывать острую боль или онемение рук. Мягко, без рывков.'),
+      P('hip-flexor-posture', 'train', 'База', '4–8 недель', 'Бёдра и таз: исправляем сидячую осанку',
+        'Долгое сидение укорачивает сгибатели бёдер и «заваливает» таз. Это тянет поясницу и портит позу.',
+        ['Растяжка сгибателей бедра в выпаде: колено на мягком, таз подкручен вперёд, 2×40 секунд на сторону.',
+         'Ягодичный мост: 3×12–15 с паузой наверху, чтобы включать ягодицы.',
+         'Каждые 45 минут сидения вставай на 2 минуты, потянись и пройдись.',
+         'Планки и dead bug (см. кор) для стабилизации таза.'],
+        'Не прогибайся в пояснице в растяжке. Колено не заваливается внутрь.'),
+      P('cardio-zone2', 'train', 'База', 'Постоянно', 'Лёгкое кардио (зона 2) и интервалы без фанатизма',
+        'Кардио улучшает сердце, сон и восстановление. Но не заменяет силовые.',
+        ['Зона 2: темп, при котором можно разговаривать полными предложениями (быстрая ходьба, лёгкий бег, велосипед). 2–3 раза по 30–45 минут.',
+         'Интервалы 1 раз в неделю: 6–8 циклов по 30 секунд быстро и 90 секунд легко. Не чаще.',
+         'Лучше всего подходит то, что нравится: футбол, плавание, велосипед, спортивные игры.',
+         'Не делай тяжёлое кардио перед силовой на ноги и не заменяй им сон.'],
+        'При боли в груди, обмороках или одышке без причины — стоп и к врачу.'),
+      P('first-gym', 'train', 'База', 'Первые 2 недели', 'Первый поход в зал: как не потеряться',
+        'Страх зала проходит после первых трёх визитов. Нужен план и немного терпения.',
+        ['Заранее реши 4–6 упражнений (по full body) и запиши в заметки. Не импровизируй в первый раз.',
+         'Спроси тренера показать технику 2–3 базовых упражнений. Это бесплатно или недорого и спасает от травм.',
+         'Начинай с лёгких весов: первые 2 недели учишь движения, а не побеждаешь рекорды.',
+         'Правила зала: протирай тренажёр, возвращай блины, не занимай оборудование между подходами с телефоном.'],
+        'Подросткам до 16–18 лет часто нужно согласие родителей и лёгкая нагрузка. Не берись за максимальные веса.'),
+      P('grip-forearms', 'train', 'База', '4–8 недель', 'Предплечья и хват',
+        'Сильный хват нужен для подтягиваний и тяг, а крупные предплечья заметны в рубашке и футболке.',
+        ['Вис на турнике: 3 подхода по 20–40 секунд.',
+         'Фермерская прогулка с тяжёлыми гантелями: 3 прохода по 20–30 метров.',
+         'Сгибания запястий и обратные сгибания с гантелью: 2–3 подхода по 15–20.',
+         'Не используй лямки на всех подходах: оставляй их для самых тяжёлых.'],
+        'Запястья и локти не любят резких нагрузок. При боли в сухожилиях сделай паузу и уменьши объём.'),
+      P('rest-injury', 'train', 'База', 'Постоянно', 'Отдых, DOMS и профилактика травм',
+        'Мышцы растут не на тренировке, а между ними. Умение отдыхать так же важно, как умение тренироваться.',
+        ['Планируй минимум 1–2 дня отдыха в неделю. Активное восстановление: прогулка, растяжка, плавание.',
+         'Крепатура (DOMS) нормальна 1–3 дня. Острая боль в суставе или сухожилии не нормальна.',
+         'Спи 8+ часов, ешь белок и углеводы, не тренируйся при температуре и болезни.',
+         'Если болит сустав дольше 1–2 недель, покажись спортивному врачу или ортопеду.'],
+        'Не тренируй «через боль» в суставах. Мышечная усталость и боль в суставе — разные вещи.'),
+      P('resistance-band', 'train', 'База', '4–10 недель', 'Тренировка с резинками: дома и в дороге',
+        'Ленты почти ничего не стоят, а нагрузку можно менять. Идеально при ограниченном месте.',
+        ['Тяга резинки к груди (сидя или стоя): 3×15, лопатки сводятся.',
+         'Жим резинки от груди или отжимания с резинкой на спине: 3×12.',
+         'Приседания с резинкой на коленях и мосты: 3×15–20.',
+         'Face pull и разведения для задней дельты: 3×15–20.'],
+        'Проверяй резинку на трещины перед занятием, не растягивай её в сторону лица без защиты.'),
+      P('calisthenics-plan', 'train', 'Средний', '3–6 мес.', 'Стрит-воркаут: базовый план на 12 недель',
+        'Силовая работа с собственным весом: подтягивания, отжимания, брусья, приседания.',
+        ['Неделя 1–4: подтягивания (австралийские), отжимания, приседания, планка. 3 раза в неделю.',
+         'Неделя 5–8: переходи к подтягиваниям, брусьям, пистолетикам с поддержкой, подъёмам ног.',
+         'Неделя 9–12: усложнения (с паузами, медленный негатив, узкие/широкие хваты, доп. вес).',
+         'Раз в 2 недели записывай тест: макс. подтягиваний, отжиманий, приседаний, планка.'],
+        'Прогрессируй постепенно: сухожилия адаптируются медленнее мышц. Не тренируй тот же хват каждый день.'),
+
+      // ---------- ПИТАНИЕ ----------
+      P('protein-sources', 'nutrition', 'База', 'Постоянно', 'Белок: лучшие источники и простые нормы',
+        'Белок нужен для мышц, кожи, волос и насыщения. Достаточно обычной еды без порошков.',
+        ['Ориентир для тренирующихся: 1.4–2.0 г на кг веса (до 18 лет — в нижней части диапазона, достаточно 1.4–1.6).',
+         'Источники: яйца, курица, индейка, рыба, говядина, творог, йогурт, сыр, бобовые, тофу, гречка и овсянка.',
+         'Распредели белок на 3–4 приёма по 20–40 г. Так организм использует его эффективнее.',
+         'Порошок протеина — удобное дополнение, но не обязательное. Выбирай проверенные бренды.'],
+        'При заболеваниях почек или печени консультируйся с врачом перед повышением белка.'),
+      P('cheap-menu', 'nutrition', 'База', 'Постоянно', 'Бюджетное меню на каждый день',
+        'Здоровое питание не обязано быть дорогим. Простая база даёт 80% результата.',
+        ['Завтрак: овсянка на молоке или воде + банан + 2–3 яйца, или творог с фруктами.',
+         'Обед: гречка/рис/макароны + курица или говядина + овощной салат.',
+         'Ужин: картофель или паста + рыба/яйца/тушёная печень + овощи, йогурт.',
+         'Перекусы: фрукты, орехи, йогурт, бутерброд с сыром или яйцом, кефир. Минимум чипсов и сладкого.'],
+        'Если не хватает энергии на тренировках, значит еды мало. Не «голодай ради лица».'),
+      P('meal-prep', 'nutrition', 'База', '1–2 часа в неделю', 'Meal prep: еда на 3 дня за один вечер',
+        'Готовая еда в холодильнике защищает от фастфуда и экономит время.',
+        ['Сварить крупу (рис, гречку) и запечь/потушить мясо или курицу сразу на 3 дня.',
+         'Нарезать овощи, сварить яйца, подготовить контейнеры. Храни не более 3 дней в холодильнике.',
+         'Собирай обед из блоков: белок + гарнир + овощи + соус на основе йогурта или оливкового масла.',
+         'Размораживай и разогревай до горячего. Остывшую еду не оставляй при комнатной температуре.'],
+        'Нарушение хранения даёт пищевые отравления. Лучше приготовить меньше, но свежее.'),
+      P('sugar-skin', 'nutrition', 'База', '4–8 недель', 'Сахар, молочка и кожа: что подтверждено',
+        'Прямой связи «еда ⇒ прыщи» у всех нет, но у многих высокий гликемический рацион усиливает акне.',
+        ['Сократи сладкие напитки, конфеты и белый хлеб, замени на цельнозерновые продукты и фрукты.',
+         'Попробуй 4 недели без обезжиренного молока и протеиновых батончиков: если кожа лучше, оставь так.',
+         'Не бросай продукты группами без причины: сначала меняй одно, затем наблюдай.',
+         'Добавь рыбу, орехи, овощи и ягоды: омега-3 и антиоксиданты хороши для воспаления.'],
+        'Исключение целых групп без врача может привести к дефициту. Если акне сильное, нужен дерматолог, а не диета.'),
+      P('supplements', 'nutrition', 'Средний', 'По анализам', 'Добавки: что реально имеет смысл',
+        'Еда и сон важнее добавок. Базовые добавки могут помочь, если есть дефицит, но не заменяют рацион.',
+        ['Витамин D: часто низкий осенью-зимой в северных широтах. Сдай анализ 25(OH)D и дозируй по рекомендации врача.',
+         'Омега-3: если редко ешь жирную рыбу, подойдёт добавка с ЭПК/ДГК от проверенного производителя.',
+         'Креатин моногидрат: изучен лучше всего, но подросткам до 18 лет — только по согласованию с врачом и родителями.',
+         'Железо, магний, цинк принимай только по анализам и назначению врача.'],
+        'Не покупай «жиросжигатели», тестобустеры, предтренировочные комплексы со стимуляторами и любые «SARMs/стероиды». Это опасно, особенно для подростков.'),
+      P('breakfast-ideas', 'nutrition', 'База', 'Постоянно', '10 простых завтраков на 5–10 минут',
+        'Хороший завтрак стабилизирует аппетит и энергию на учёбе и тренировке.',
+        ['Омлет с овощами и сыром + тост; творог с ягодами и мёдом; овсянка с бананом и орехами.',
+         'Яйца пашот/всмятку + цельнозерновой хлеб + авокадо; йогурт + гранола + фрукты.',
+         'Сырники из творога, запечённые; блины с творогом; бутерброд с индейкой и огурцом.',
+         'Смузи: молоко/кефир + банан + овсянка + арахисовая паста.'],
+        'Пропуск завтрака не преступление, но при тренировках утром лучше перекусить лёгким углеводом.'),
+      P('teen-nutrition', 'nutrition', 'База', 'Постоянно', 'Питание в подростковом возрасте: что важно',
+        'В 14–17 лет организм растёт. Нужна энергия, кальций, белок и жиры, а не жёсткие диеты.',
+        ['Ешь 3 основных приёма и 1–2 перекуса, не пропускай завтрак и ужин.',
+         'Кальций из молочных продуктов, рыбы, зелени. Витамин D и солнце для костей.',
+         'Не вводи самодельные диеты из интернета и «чистки». Если хочешь изменить вес, сначала поговори с врачом или диетологом.',
+         'Избегай навязчивого подсчёта калорий, если он вызывает тревогу или чувство вины после еды.'],
+        'Если еда вызывает страх, вину, ты прячешь еду, пропускаешь приёмы или переедаешь тайком — поговори со взрослым, которому доверяешь, и обратись к врачу.'),
+      P('eating-out', 'nutrition', 'База', 'Постоянно', 'Как выбирать еду вне дома без перегруза',
+        'Кафе, шаурма и фастфуд — часть жизни. Умеренность лучше запретов.',
+        ['Выбирай блюда с белком (курица, рыба, яйцо) и добавляй овощи. Соус бери отдельно.',
+         'Сладкие напитки замени водой, чаем или газировкой без сахара.',
+         'Если хочется бургера — съешь, а следующий приём пищи сделай лёгким и обычным. Одно блюдо не портит результат.',
+         'Смотри на размер порции: делиться картошкой фри — отличный вариант.'],
+        'Постоянные «читы» и «срывы» могут указывать на слишком жёсткие ограничения. Ослабь режим, а не «наказывай» себя.'),
+
+      // ---------- КОЖА И ВОЛОСЫ ----------
+      P('acne-types', 'grooming', 'База', '4–12 недель', 'Акне: типы, что можно самому и когда к врачу',
+        'Подростковые прыщи типичны. Раннее правильное лечение предотвращает рубцы.',
+        ['Комедоны (чёрные и белые точки): салициловая кислота 2%, адапален 0.1% (в аптеках), мягкое умывание.',
+         'Воспалённые прыщи: бензоилпероксид 2.5–5% точечно или на область. Начинай с 2.5% через день.',
+         'Не выдавливай прыщи и не трогай лицо: так появляются шрамы и пятна.',
+         'Через 8–12 недель без улучшения или при болезненных узлах — дерматолог.'],
+        'Тяжёлое акне (болезненные узлы, кисты, рубцы) лечит только врач. Не принимай чужие антибиотики и «изотретиноин» без назначения.'),
+      P('sunscreen-deep', 'grooming', 'База', 'Каждый день', 'SPF: какой выбрать и как наносить',
+        'Солнце — главная причина старения кожи и пигментации. SPF — самая выгодная привычка.',
+        ['Бери SPF 30–50 с защитой от UVA (PA+++ или «UVA»). Лёгкие флюиды и гели подходят для жирной кожи.',
+         'Количество: около 2 пальцев крема на лицо и шею. Нанеси за 15 минут до выхода.',
+         'Обновляй каждые 2–3 часа на улице. Зимой тоже наноси, если много на снегу или открытом солнце.',
+         'Дополнительно: головной убор, солнцезащитные очки.'],
+        'Если после крема слезятся глаза или появляется раздражение, смени формулу. Бери «для чувствительной кожи».'),
+      P('dark-circles', 'grooming', 'База', '4–8 недель', 'Круги и мешки под глазами',
+        'Причины: сон, генетика, аллергия, обезвоживание, тонкая кожа. Решения зависят от причины.',
+        ['Сон 8+ часов, меньше соли вечером, вода и умывание прохладной водой утром.',
+         'Холодная ложка или охлаждённый гелевый патч 5 минут помогает от утренней отёчности.',
+         'Если круги синие/коричневые от генетики, ориентируйся на SPF и крем с витамином К/кофеином — эффект небольшой, не ждите чуда.',
+         'Если круги сопровождаются зудом и покраснением — проверь аллергию у врача.'],
+        'Не втирай активы (ретинол, кислоты) в кожу вокруг глаз без рекомендации косметолога.'),
+      P('oily-scalp-dandruff', 'grooming', 'База', '2–6 недель', 'Жирная кожа головы и перхоть',
+        'Если волосы быстро «сальные» или есть хлопья, дело в уходе, а иногда в грибке кожи.',
+        ['Мой голову 2–3 раза в неделю шампунем для жирных волос, массируя кожу пальцами, а не ногтями.',
+         'Раз в неделю используй шампунь с кетоконазолом или цинком пиритионом (в аптеке) при перхоти.',
+         'Не мой слишком горячей водой и не злоупотребляй спиртовыми лосьонами.',
+         'Меняй наволочку и расчёску, мой шапки/кепки по возможности.'],
+        'Если зуд, красные пятна, выпадение волос или корочки — дерматолог/трихолог.'),
+      P('hair-loss-basics', 'grooming', 'База', '3–6 мес.', 'Выпадение волос: что нормально, что нет',
+        'Выпадение 50–100 волос в день нормально. Резкое усиление требует внимания.',
+        ['Частые причины: стресс, недосып, дефицит железа и витамина D, резкая диета, гормональные изменения.',
+         'Сдай базовые анализы (ферритин, витамин D, ТТГ) по рекомендации врача.',
+         'Мягко расчёсывай, не стягивай тугие хвосты, ограничь агрессивный стайлинг и термоинструменты.',
+         'Проверенные средства от андрогенной алопеции (миноксидил и др.) только после консультации с врачом.'],
+        'Не покупай «таблетки для волос» и гормональные препараты без назначения: побочные эффекты бывают серьёзными.'),
+      P('beard-shaving', 'grooming', 'База', '1–3 мес.', 'Бритьё и первая щетина: без раздражения',
+        'Правильное бритьё снижает вросшие волосы, покраснения и порезы.',
+        ['Умойся тёплой водой, нанеси гель или пену для бритья, дай постоять 1 минуту.',
+         'Брейся по росту волос, не давя. Меняй лезвие каждые 5–7 бритий.',
+         'После бритья: холодная вода, лосьон без спирта или крем с пантенолом.',
+         'Если растёт неравномерно — не спеши. Борода формируется до 20–25 лет.'],
+        'При вросших волосах и воспалении не выдавливай и не соскабливай. Используй мягкий пилинг 1 раз в неделю и обратись к дерматологу при воспалении.'),
+      P('body-skin', 'grooming', 'База', '2–4 недели', 'Кожа тела: спина, грудь, дезодорант',
+        'Акне на спине и запах пота — нормальная часть взросления. Решается гигиеной.',
+        ['Душ после тренировки в течение 30 минут, мочалка и гель с салициловой кислотой для спины 2–3 раза в неделю.',
+         'Хлопковая одежда, меняй футболки после тренировки, стирай полотенце часто.',
+         'Антиперспирант на ночь на сухую кожу, дезодорант — утром.',
+         'Не оставляй мокрую одежду и спортивные вещи в сумке.'],
+        'Сильная потливость или запах, который не уходит, — повод поговорить с врачом (иногда помогают специальные средства).'),
+      P('hands-nails', 'grooming', 'База', '1–2 недели', 'Руки и ногти: мелочи, которые заметны',
+        'Ухоженные руки создают впечатление аккуратности в 10 секунд общения.',
+        ['Стриги ногти раз в 1–2 недели, чисти под ними, не грызи.',
+         'Утром и вечером крем для рук, зимой — перчатки.',
+         'Заусенцы срезай кусачками, не рви пальцами.',
+         'Грызёшь ногти? Замени привычку жвачкой без сахара или стресс-игрушкой.'],
+        'Если ногти меняют цвет, расслаиваются или болят, это повод для дерматолога.'),
+      P('scent', 'grooming', 'База', 'Ежедневно', 'Запах: гигиена и парфюм без перебора',
+        'Свежесть = душ, чистая одежда, зубы. Парфюм — последний штрих.',
+        ['Душ ежедневно, особенно после тренировок. Чистое бельё и носки каждый день.',
+         'Стирай одежду после 1–2 носок, не вешай мокрую вещь в шкаф.',
+         'Парфюм: 1–2 пшика на кожу (шея, запястья) или одежду, не больше. Тестируй на коже, не по бумажке.',
+         'Выбирай лёгкие свежие ароматы днём и более тёплые вечером.'],
+        'Сильный парфюм в школе или офисе раздражает окружающих. Лучше слабее, чем сильнее.'),
+      P('barber-talk', 'grooming', 'База', '1 визит', 'Как объяснить барберу, что ты хочешь',
+        'Половина успеха стрижки — понятное описание и референс.',
+        ['Принеси 2–3 фото со стрижкой на человеке с похожими волосами и формой лица.',
+         'Скажи цифры: какой длины сверху, какой градиент по бокам (номер насадки или «подлиннее»).',
+         'Спроси, подойдёт ли это твоим волосам (густота, завиток, линия роста) и как укладывать.',
+         'Спроси, как часто нужно обновлять стрижку, и запишись заранее.'],
+        'Если результат не нравится, скажи об этом на месте. Хороший мастер исправит, а не обидится.'),
+      P('hair-types', 'grooming', 'Средний', '2–4 недели', 'Тип волос: прямые, волнистые, кудрявые и уход',
+        'Уход и стрижка зависят от структуры волос, а не от моды.',
+        ['Прямые тонкие: объёмные шампуни, лёгкие текстуры, пудра у корней.',
+         'Волнистые: меньше расчёсывания, кондиционер, крем или мусс для волн, сушка диффузором.',
+         'Кудрявые: мягкий шампунь без сульфатов, кондиционер после каждого мытья, расчёсывание только мокрыми волосами.',
+         'Густые жёсткие: больше увлажнения, масла на кончики, помада/паста для фиксации.'],
+        'Если не уверен в типе, спроси мастера. Неправильная укладка может визуально «утяжелить» лицо.'),
+
+      // ---------- СТИЛЬ И ФОТО ----------
+      P('capsule-wardrobe', 'style', 'База', '1–2 месяца', 'Капсульный гардероб: 15 вещей на любой случай',
+        'Меньше вещей, лучше сочетаемость. Подходит и школьнику, и студенту.',
+        ['Верх: 4 футболки (белая, чёрная, серая, олива), 2 худи/свитшота, 1 рубашка, 1 лёгкая куртка/бомбер.',
+         'Низ: 2 пары джинсов (чёрные и тёмно-синие), 1 карго или чинос, 1 спортивные штаны.',
+         'Обувь: белые кеды, чёрные кроссовки, ботинки для холодов.',
+         'Аксессуары: простые часы, ремень, кепка/шапка. Сочетай всё между собой.'],
+        'Покупай по одной вещи и по размеру, а не «на вырост». Плохо сидящая вещь выглядит хуже дешёвой, но по фигуре.'),
+      P('fit-guide', 'style', 'База', 'Сразу', 'Как проверить посадку одежды в примерочной',
+        'Размер важнее бренда и цены. Правильный крой сразу прибавляет баллов.',
+        ['Футболка: шов на плече на краю плеча, рукав до середины бицепса, длина до середины ширинки.',
+         'Рубашка и куртка: плечи сидят точно, не болтаются, рукава заканчиваются у запястья.',
+         'Джинсы: сидят на талии без ремня «в упор», длина касается обуви или чуть выше.',
+         'Попробуй поднять руки и присесть: ничего не должно давить и перекручиваться.'],
+        'Перешить вещь в ателье стоит недорого и часто делает её лучше нового.'),
+      P('color-palette', 'style', 'База', 'Сразу', 'Цвета: как сочетать и какие подойдут тебе',
+        'Простые правила сочетания цветов избавляют от «каши» в образе.',
+        ['База: чёрный, белый, серый, тёмно-синий, бежевый, олива. Сочетаются между собой.',
+         'Акцент: один яркий цвет (бордо, зелёный, синий) на образ, остальное нейтральное.',
+         'Тёплый и холодный подтон: проверь вены на запястье и как сидит белая/кремовая ткань у лица.',
+         'Монохромный образ (разные оттенки одного цвета) выглядит дорого и вытягивает силуэт.'],
+        'Не носи больше 3 цветов в одном образе, если нет опыта.'),
+      P('winter-layering', 'style', 'База', 'Сезон', 'Многослойность в холода: тепло и силуэт',
+        'Объёмная куртка скрывает фигуру. Слои дают тепло без «шара».',
+        ['Первый слой: термобельё или тонкая футболка. Второй: свитшот/джемпер/флис.',
+         'Верх: плотная куртка нужной длины (до середины бедра), без излишнего объёма.',
+         'Шапка и шарф в тон, перчатки. Обувь с протектором и тёплой стелькой.',
+         'Не носи 3 слоя хлопка при сильном морозе — влага уносит тепло, добавь шерсть/флис.'],
+        'Не пренебрегай шапкой при ветре и морозе: отиты и простуда портят и вид, и настроение.'),
+      P('glasses', 'style', 'База', '1 визит', 'Очки: оправа под форму лица',
+        'Очки или солнцезащитные очки могут сильно менять образ. Выбери то, что уравновешивает лицо.',
+        ['Круглое лицо: прямоугольные или угловатые оправы, добавляют структуру.',
+         'Вытянутое лицо: крупные или круглые оправы, расширяют лицо.',
+         'Квадратное: овальные и круглые, смягчают углы.',
+         'Проверь, чтобы верх оправы повторял линию бровей, а ширина не выходила за скулы.'],
+        'Солнцезащитные очки обязательно с UV400. Дешёвые без фильтра вредят глазам.'),
+      P('body-language', 'style', 'База', '2–4 недели', 'Осанка и язык тела: уверенность без слов',
+        'Люди считывают позу раньше слов. Это тренируется и сразу заметно.',
+        ['Плечи расправлены и опущены, грудь открыта, подбородок параллельно полу.',
+         'Смотри в глаза 3–5 секунд, потом отводи взгляд в сторону, не вниз.',
+         'Говори чуть медленнее и ниже по тону, делай паузы. Не торопись.',
+         'Руки спокойно, без прятанья в карманах и «замков» на груди. Улыбка — искренняя, но без маски.'],
+        'Это про естественность, а не про маску. Не копируй чужие позы, подстраивай под себя.'),
+      P('photo-lighting', 'style', 'База', '1 занятие', 'Как хорошо выходить на фото: свет, ракурс, мимика',
+        'Дело не в «идеальном лице», а в свете и ракурсе. Они меняют впечатление сильнее, чем макияж.',
+        ['Свет: мягкий дневной у окна, лицо к источнику. Избегай жёсткого верхнего света и вспышки.',
+         'Ракурс: камера на уровне глаз или чуть выше, поворот головы на 15–30° от камеры.',
+         'Мимика: расслабь лицо, слегка подними щёки (как перед улыбкой), не растягивай губы.',
+         'Делай серию из 20–30 кадров и выбирай лучшие. Живое фото лучше позы.'],
+        'Не сравнивай себя с отфотошопленными фото. Приложения искажают пропорции.'),
+      P('shoes', 'style', 'База', 'Сразу', 'Обувь: 3 пары на все случаи',
+        'Обувь определяет вайб образа и влияет на осанку и здоровье стоп.',
+        ['Белые чистые кеды или кожаные кроссовки: подходят почти ко всему.',
+         'Чёрные кроссовки/ботинки для холодов и вечера.',
+         'Спортивная обувь для зала и бега, отдельно. Не тренируйся в повседневных кедах.',
+         'Чисти обувь, меняй стельки, сушь после дождя.'],
+        'Тесная обувь деформирует стопу и вызывает боль в коленях и спине. Бери по размеру.'),
+
+      // ---------- СОН И ПСИХИКА ----------
+      P('stress-breathing', 'recovery', 'База', '5 мин', 'Дыхание против стресса: 3 техники',
+        'Стресс поднимает кортизол, портит сон, кожу и аппетит. Дыхание — быстрый способ успокоиться.',
+        ['Квадратное дыхание: вдох 4, пауза 4, выдох 4, пауза 4. 5 циклов.',
+         'Физиологический вздох: два вдоха через нос подряд и длинный выдох ртом. 3–5 раз.',
+         'Выдох длиннее вдоха: вдох 4, выдох 6–8. Помогает перед сном.',
+         'Делай перед контрольной, выступлением или сном. Лучше сидя, расслабив плечи.'],
+        'При панических атаках, постоянной тревоге или депрессии нужна помощь специалиста, а не только дыхание.'),
+      P('phone-neck', 'recovery', 'База', '2–4 недели', 'Телефон и осанка: «текстовая шея»',
+        'Смотреть вниз на экран 3–5 часов в день — прямой путь к наклонённой голове и боли в шее.',
+        ['Поднимай телефон на уровень глаз, а не опускай голову к груди.',
+         'Устанавливай таймер: каждые 30 минут пауза, потянуться, посмотреть вдаль.',
+         'Лёжа в кровати держи телефон выше лица, лучше — вообще не используй за 30 минут до сна.',
+         'Используй голосовой ввод и подставку на столе.'],
+        'Боль, покалывание или онемение в руке — повод показаться неврологу.'),
+      P('morning-routine', 'recovery', 'База', '1–2 недели', 'Утренний ритуал на 15 минут',
+        'Простая рутина запускает день без суеты и улучшает кожу, осанку и настроение.',
+        ['Стакан воды, умывание, зубы, крем и SPF (3–5 минут).',
+         'Зарядка/разминка 5 минут: шея, плечи, кошка-корова, 10 приседаний.',
+         'Дыхание у открытого окна 1–2 минуты. Дневной свет в глаза регулирует сон.',
+         'Завтрак с белком. Телефон — после этих пунктов, а не до.'],
+        'Если не получается — сократи рутину до 3 пунктов. Регулярность важнее длительности.'),
+      P('evening-routine', 'recovery', 'База', '1–2 недели', 'Вечерний ритуал: подготовка ко сну',
+        'Хороший вечер даёт хороший сон и чистую кожу без ухищрений.',
+        ['За 60 минут до сна: приглушённый свет, без игр и соцсетей с «эмоциональными триггерами».',
+         'Душ, вечерний уход за кожей, зубы, лёгкая растяжка.',
+         'Подготовь одежду и рюкзак на завтра, запиши 3 дела на день.',
+         'Проветри комнату, поставь будильник и положи телефон подальше от кровати.'],
+        'Если уснуть не получается больше 3 недель подряд, поговори с врачом. Не принимай снотворное самостоятельно.'),
+      P('habit-building', 'recovery', 'База', '4–8 недель', 'Как закрепить привычку: правило «минимум»',
+        'Большинство бросает потому, что ставит слишком крупные цели. Нужна система, а не мотивация.',
+        ['Выбери 1–2 привычки за раз и сделай их смехотворно лёгкими (например, 5 приседаний, 2 минуты ухода).',
+         'Привязывай привычку к существующей: «после чистки зубов я делаю chin tucks».',
+         'Отмечай выполнение в трекере и не пропускай два дня подряд.',
+         'Каждые 2 недели усложняй на 10–20%. Празднуй маленькие победы.'],
+        'Срыв — не конец. Просто вернись на следующий день без самобичевания.'),
+      P('body-image', 'recovery', 'База', 'Постоянно', 'Когда забота о внешности превращается в навязчивость',
+        'Желание выглядеть лучше нормально. Проблемы начинаются, когда мысли о внешности занимают большую часть дня и мешают жить.',
+        ['Тревожные сигналы: ты часами смотришь на недостатки в зеркале, сравниваешь себя с другими, избегаешь людей и фото, не можешь думать о другом.',
+         'Что помогает: ограничь время в соцсетях и на форумах «looksmaxxing», отпишись от аккаунтов, после которых хуже.',
+         'Делай то, что не связано с внешностью: хобби, друзья, спорт ради удовольствия.',
+         'Поговори с близким человеком, школьным психологом или врачом. Это работает и бывает полезно уже после 1–2 встреч.'],
+        'Если мысли о внешности вызывают депрессию, мысли о самоповреждении или отказ от еды — срочно обратись к врачу, психологу или на линию помощи в своей стране.'),
+      P('social-confidence', 'recovery', 'База', '4–12 недель', 'Уверенность в общении: простые упражнения',
+        'Внешность — только часть образа. Люди оценивают энергию, интерес и поведение.',
+        ['Каждый день делай 1 маленькое социальное действие: поздоровайся, задай вопрос, сделай комплимент вещи, а не внешности.',
+         'Слушай, задавай открытые вопросы (как, почему, что тебе понравилось).',
+         'Не оправдывайся и не извиняйся без причины. Короткое «спасибо» вместо «извини, что отнимаю время».',
+         'Учись принимать комплимент: «спасибо, мне приятно».'],
+        'Если социальная тревога сильная и мешает учёбе и друзьям — это лечится, поговори со школьным психологом или врачом.'),
+
+      // ---------- МИФЫ И БЕЗОПАСНОСТЬ ----------
+      P('mewing-truth', 'myths', 'База', 'Читать в первую очередь', 'Мьюинг: что известно, а что нет',
+        'Честный разбор: правильная поза языка полезна, но обещания «поменять кости лица» у взрослых не подтверждены.',
+        ['Что хорошо: язык в покое на нёбе, губы закрыты, нос для дыхания. Это нормальная функциональная привычка и помогает с дыханием и глотанием.',
+         'Что спорно: у детей рост челюстей можно направлять с помощью ортодонтов и функциональной терапии. У взрослых смена костной структуры мьюингом не доказана.',
+         'Что реально меняет вид лица: процент жира, осанка, сон, отёки, стрижка, уход за кожей, ортодонтическое лечение и (по показаниям) хирургия.',
+         'Если есть реальная проблема (узкое нёбо, прикус, храп, апноэ) — идти к врачу с КЛКТ-диагностикой, а не лечить себя видео из интернета.'],
+        'Не жди «чудес» от мьюинга и не вини себя, если результата нет. Лицо зависит от генетики, возраста и здоровья больше, чем от привычек.'),
+      P('looksmax-dont', 'myths', 'База', 'Читать обязательно', 'Что делать НЕ нужно: опасные «хаки» с форумов',
+        'В интернете много опасных советов. Они могут привести к травмам, зубным проблемам и зависимости.',
+        ['Bone smashing (удары по костям лица): вызывает переломы, гематомы и воспаление. Эффекта нет.',
+         'Самодельные расширители, «подтяжки» челюсти, жёсткие мастики часами: разрушают зубы и ВНЧС.',
+         'Гормоны, стероиды, SARMs, ретиноиды в таблетках без врача: нарушают рост, кожу, психику и фертильность.',
+         'Экстремальные диеты и «сушка до уродства»: срывы, потеря мышц, расстройства питания.'],
+        'Любое лечение лица, челюсти, зубов и кожи начинай с врача. Подросткам обязательно проходить диагностику вместе с родителями.'),
+      P('facial-exercises-myth', 'myths', 'База', 'Читать', 'Упражнения для лица и «жиросжигание щёк»',
+        'Точечно сжечь жир на лице упражнениями нельзя. Жир уходит равномерно при общем снижении веса.',
+        ['Жевательные упражнения не «высушивают» щёки, а могут увеличить жевательные мышцы и сделать лицо шире.',
+         'Лимфодренажный массаж временно снижает отёчность, но не убирает жир.',
+         'Тренировки, питание и сон — реально меняют контуры лица. Упражнения для лица нужны в основном для расслабления.',
+         'Скептически относись к «курсам за 30 дней» и «секретным методам».'],
+        'Если лицо меняется резко и асимметрично (отёк, боль, онемение, перекос), срочно обратись к врачу.'),
+      P('evidence-levels', 'myths', 'База', 'Читать', 'Как отличить доказанное от слухов в интернете',
+        'Научись быстро оценивать советы и блогеров. Это защитит от потерянных денег и вреда.',
+        ['Спроси: кто автор (врач или блогер)? Есть ли ссылки на исследования, клинические рекомендации, а не «у меня сработало»?',
+         'Фото «до/после» без одинакового света и позы ничего не доказывают.',
+         'Остерегайся «одного секрета» и продажи продукта в конце видео.',
+         'Проверяй информацию на сайтах медицинских организаций и у врача. Если советуют опасное — не пробуй.'],
+        'Если совет противоречит врачу, верь врачу. Лучше задать вопрос «зачем?», чем рисковать здоровьем.'),
+      P('when-to-doctor', 'myths', 'База', 'Закладка', 'Когда нужно идти к врачу, а не искать советы',
+        'Список симптомов, при которых самолечение — плохая идея.',
+        ['Боль, щелчки, блокировка челюсти, головные боли — стоматолог/гнатолог.',
+         'Сильное акне, рубцы, внезапное выпадение волос — дерматолог.',
+         'Храп, остановки дыхания во сне, постоянная усталость — ЛОР, сомнолог.',
+         'Стойкое плохое настроение, тревога из-за внешности, навязчивые мысли о недостатках, изменение пищевого поведения — психолог или психиатр.'],
+        'При острых симптомах (сильная боль, высокая температура, отёк лица, трудности с дыханием) вызови скорую или обратись в неотложную помощь.')
+    ];
+    PROTOCOLS.push(...EXTRA);
+
+    // ==================== DATA: CATEGORIZED HABITS ====================
+    const DEFAULT_TASKS = [
+      { id: 't1', category: 'Челюсть и осанка', text: 'Фоновый мьюинг: язык на нёбе на лёгкой вакуумной присоске без сжатия зубов', done: false },
+      { id: 't2', category: 'Челюсть и осанка', text: 'Глотание только языком с расслабленными щеками и губами', done: false },
+      { id: 't3', category: 'Челюсть и осанка', text: 'Chin Tucks (2×10 повторений) и контроль шеи за ПК / телефоном', done: false },
+      { id: 't4', category: 'Питание и вода', text: 'Норма белка (1.8–2 г/кг) + плотная пища 50/50 на обе стороны', done: false },
+      { id: 't5', category: 'Питание и вода', text: 'Без фастфуда и избытка соли за 3 часа до сна (против отёков лица)', done: false },
+      { id: 't6', category: 'Кожа и уход', text: 'Утро: мягкое умывание + увлажняющий крем + SPF защита', done: false },
+      { id: 't7', category: 'Кожа и уход', text: 'Вечер: очищение кожи + увлажнение (и актив по расписанию)', done: false },
+      { id: 't8', category: 'Сон и восстановление', text: 'Чистый нос перед сном, проветренная комната и 7.5–8.5 часов сна', done: false }
+    ];
+
+    // ==================== DATA: SELF-AUDIT ITEMS ====================
+    const AUDIT_ITEMS = [
+      {
+        id: 'a1',
+        label: 'Утром лицо выглядит «залитым» или есть отёчность щёк',
+        advice: 'Подключи протокол деблоатинга: убери солёное на ночь, добавь калий (бананы, картофель, зелень) и держи 2+ л воды.'
+      },
+      {
+        id: 'a2',
+        label: 'Язык не помещается полностью в верхнее нёбо (узкий свод)',
+        advice: 'Ставь переднюю и среднюю часть языка без боли и следов зубов, отработай глотание без щёк, рассмотри КЛКТ у функционального ортодонта.'
+      },
+      {
+        id: 'a3',
+        label: 'Голова выдвинута вперёд за компьютером / телефоном',
+        advice: 'Делай Chin Tucks 2 раза в день, растягивай грудные мышцы и подними монитор на уровень глаз — это сразу откроет линию подбородка.'
+      },
+      {
+        id: 'a4',
+        label: 'Просыпаюсь с сухим ртом или заложенным носом',
+        advice: 'Увлажняй воздух в спальне, промывай нос солевым раствором перед сном и проверь высоту подушки.'
+      },
+      {
+        id: 'a5',
+        label: 'Есть чёрные точки, жирный блеск или следы постакне',
+        advice: 'Введи базовое мягкое умывание + увлажнение, затем добавь салициловую кислоту 2% (2–3 раза в неделю) и утренний SPF.'
+      },
+      {
+        id: 'a6',
+        label: 'Узкие плечи или сглаженные черты из-за лишнего веса',
+        advice: 'Используй калькулятор во вкладке «Инструменты»: при 18%+ жира начни с дефицита -400 ккал; при худобе — профицит +250 ккал с акцентом на дельты и спину.'
+      }
+    ];
+
+    // ==================== DATA: COMMUNITY POSTS ====================
+    const DEFAULT_POSTS = [
+      {
+        id: 'p1',
+        author: 'Artem_K',
+        tag: '#ортодонтия_и_ВНЧС',
+        badge: 'Кейс • 16 лет',
+        title: 'Сходил к третьему ортодонту насчёт узкого V-нёба — наконец адекватный план',
+        body: 'Первые два врача в обычной поликлинике сказали «зубы ровные, не выдумывай». Пошёл к функциональному ортодонту: сделали КЛКТ, подтвердили сужение верхней челюсти на 5 мм, язык реально не влезал. Ставим расширитель Марко Росса на верх и потом элайнеры на низ, чтобы прикус сошёлся.',
+        upvotes: 42,
+        upvoted: false,
+        time: '2 часа назад',
+        comments: [
+          { author: 'Dima_Ortho', text: 'Грамотный подход. Главное после снятия расширителя держать язык вверху постоянно, чтобы не было рецидива.' },
+          { author: 'Artem_K', text: 'Да, врач как раз тоже сказал про миофункциональную привычку после расширения.' }
+        ]
+      },
+      {
+        id: 'p2',
+        author: 'Denis_Cut',
+        tag: '#сушка_и_деблоатинг',
+        badge: 'Опыт • 10 недель',
+        title: 'Скинул с 21% до 14% жира + убрал соль на ночь: лицо изменилось сильнее, чем за год мьюинга',
+        body: 'Долго думал, что у меня плохая генетика челюсти. В итоге просто сел на дефицит 400 ккал (150 г белка, 10 000 шагов в день) и перестал есть фастфуд перед сном. Ушла вода со щёк и второго подбородка, появились скулы и углы.',
+        upvotes: 68,
+        upvoted: false,
+        time: '5 часов назад',
+        comments: [
+          { author: 'MaxillaMod', text: 'База. Низкий процент жира + контроль натрия/калия открывают костную структуру лучше любых лайфхаков.' }
+        ]
+      },
+      {
+        id: 'p3',
+        author: 'Nazar_Skin',
+        tag: '#уход_и_волосы',
+        badge: 'Гайд • 2 мес.',
+        title: 'Как убрал чёрные точки и сделал объём на средних волосах без дорогих салонов',
+        body: 'По коже: убрал жесткий скраб, оставил мягкую пенку, салициловую кислоту 2% трижды в неделю вечером и лёгкий крем + SPF утром. По волосам: начал сушить феном против роста корней и использовать текстурирующую пудру вместо воска. Вид стал в разы свежее.',
+        upvotes: 51,
+        upvoted: false,
+        time: '1 день назад',
+        comments: []
+      },
+      {
+        id: 'p4',
+        author: 'Timur_Style',
+        tag: '#стиль_и_луки',
+        badge: 'Советы',
+        title: 'Заменил длинные приталенные футболки на плотный прямой крой — визуально +5 кг в плечах',
+        body: 'Раньше носил тонкие футболки, которые обтягивали узкие плечи и свисали ниже ширинки. Взял плотный хлопок 250 г/м² с длиной до тазовой кости и прямые джинсы. Пропорции тела сразу стали выглядеть гармоничнее.',
+        upvotes: 39,
+        upvoted: false,
+        time: '2 дня назад',
+        comments: []
+      },
+      {
+        id: 'p5',
+        author: 'Vlad_15',
+        tag: '#разбор_профиля',
+        badge: 'Вопрос',
+        title: 'Через 2 недели постоянного мьюинга устают мышцы под челюстью — что поправить?',
+        body: 'Стараюсь держать язык на нёбе всё время. Но к вечеру чувствую, что под подбородком всё забито и хочется расслабить. Слишком сильно давлю?',
+        upvotes: 24,
+        upvoted: false,
+        time: '3 дня назад',
+        comments: [
+          { author: 'MaxillaMod', text: 'Да, язык должен держаться за счёт лёгкой вакуумной присоски, а не силового жима вверх. Снизь давление на 50% и проверь, не сжимаешь ли зубы.' }
+        ]
+      }
+    ];
+
+    // ==================== STATE ====================
+    let currentCategory = 'all';
+    let currentPostTag = 'all';
+    let diagState = { goal: 'debloat', body: 'average', palate: 'narrow', age: '14-17' };
+    let lastGeneratedTasks = [];
+    let tasks = JSON.parse(localStorage.getItem('maxilla_tasks_v3')) || DEFAULT_TASKS;
+    let posts = JSON.parse(localStorage.getItem('maxilla_posts_v3')) || DEFAULT_POSTS;
+    let waterCount = parseInt(localStorage.getItem('maxilla_water') || '0', 10);
+    let stepsCount = parseInt(localStorage.getItem('maxilla_steps') || '0', 10);
+    let selectedAuditIds = new Set();
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-[#1E1E26]', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-zinc-400');
+        } else {
+          btn.classList.remove('bg-[#1E1E26]', 'text-white', 'shadow-sm');
+          btn.classList.add('text-zinc-400');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== TOAST ====================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 10);
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2600);
+    }
+
+    // ==================== PROTOCOLS RENDER & MODAL ====================
+    function filterProtocols(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap';
+        } else {
+          btn.className = 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#121216] text-zinc-400 border border-[#1E1E24] hover:text-zinc-200 whitespace-nowrap';
+        }
+      });
+      renderProtocols();
+    }
+
+    function renderProtocols() {
+      const grid = document.getElementById('protocols-grid');
+      const query = document.getElementById('protocol-search').value.toLowerCase().trim();
+
+      const filtered = PROTOCOLS.filter(p => {
+        const matchCat = currentCategory === 'all' || p.category === currentCategory;
+        const matchQuery = !query || p.title.toLowerCase().includes(query) || p.summary.toLowerCase().includes(query) || p.categoryLabel.toLowerCase().includes(query) || p.steps.some(s => s.toLowerCase().includes(query));
+        return matchCat && matchQuery;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-zinc-500 text-sm">По этому запросу протоколов не найдено.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const badgeStyles = {
+          emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+          cyan: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
+          amber: 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+        }[p.levelColor];
+
+        return `
+          <article onclick="openProtocolModal('${p.id}')" class="group cursor-pointer bg-[#121216] hover:bg-[#16161C] border border-[#1E1E24] hover:border-emerald-500/40 rounded-2xl p-5 flex flex-col justify-between transition-all duration-200">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[11px] px-2.5 py-0.5 rounded-md border ${badgeStyles}">${p.level}</span>
+                <span class="font-mono text-[11px] text-zinc-500">${p.horizon}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-emerald-300 transition-colors leading-snug">
+                ${p.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                ${p.summary}
+              </p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-[#1E1E24] flex items-center justify-between text-xs">
+              <span class="font-mono text-zinc-500">${p.categoryLabel}</span>
+              <span class="text-emerald-400 font-medium group-hover:translate-x-0.5 transition-transform">Открыть схему →</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openProtocolModal(id) {
+      const p = PROTOCOLS.find(item => item.id === id);
+      if (!p) return;
+
+      document.getElementById('modal-badges').innerHTML = `
+        <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-[#1B1B22] text-zinc-300 border border-[#2A2A35]">${p.categoryLabel}</span>
+        <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${p.level}</span>
+        <span class="font-mono text-xs text-zinc-400">Горизонт: ${p.horizon}</span>
+      `;
+      document.getElementById('modal-title').textContent = p.title;
+      document.getElementById('modal-desc').textContent = p.summary;
+
+      document.getElementById('modal-steps').innerHTML = p.steps.map((step, idx) => `
+        <div class="flex gap-3 bg-[#0D0D11] border border-[#1E1E24] p-3.5 rounded-xl">
+          <span class="font-mono text-xs font-bold text-emerald-400 mt-0.5">0${idx + 1}</span>
+          <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${step}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('modal-warning').textContent = p.warning;
+
+      const modal = document.getElementById('protocol-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProtocolModal() {
+      const modal = document.getElementById('protocol-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== DIAGNOSTIC BUILDER ====================
+    function selectDiag(key, val) {
+      diagState[key] = val;
+      const container = document.getElementById(`diag-${key}`);
+      container.querySelectorAll('.diag-opt').forEach(btn => {
+        if (btn.dataset.val === val) {
+          btn.classList.add('border-emerald-500/50', 'bg-emerald-500/10');
+          btn.classList.remove('border-[#1E1E24]', 'bg-[#0E0E12]');
+        } else {
+          btn.classList.remove('border-emerald-500/50', 'bg-emerald-500/10');
+          btn.classList.add('border-[#1E1E24]', 'bg-[#0E0E12]');
+        }
+      });
+      generateDiagnosticResult();
+    }
+
+    function generateDiagnosticResult() {
+      const { goal, body, palate, age } = diagState;
+      let faceBlock = '';
+      let bodyBlock = '';
+      let careBlock = '';
+      let checklist = [];
+
+      // Face block
+      if (palate === 'narrow') {
+        faceBlock = 'Узкое V-нёбо: ставь переднюю и среднюю треть языка на присоску без боли и следов зубов. Отработай глотание только языком. ' +
+          (age === '14-17' ? 'В 14–17 лет шов податлив — при скученности проконсультируйся по аппарату Марко Росса.' : 'Для физического расширения в этом возрасте эффективны только аппараты ALF / MSE.');
+        checklist.push({ category: 'Челюсть и осанка', text: 'Мьюинг без пережима + глотание только языком (отключение щёк)' });
+      } else {
+        faceBlock = 'Среднее/U-нёбо: держи всю спинку языка на своде 24/7 через лёгкий вакуум, выровняй шею (Chin Tucks) и следи за носовым дыханием во сне.';
+        checklist.push({ category: 'Челюсть и осанка', text: 'Полная присоска языка к нёбу + Chin Tucks 2×10 повторений' });
+      }
+
+      // Body & nutrition block
+      if (goal === 'debloat' || body === 'highbf') {
+        bodyBlock = 'Сушка и деблоатинг: дефицит -350…-450 ккал, белок 2 г/кг, 10 000 шагов в день. Убери солёное на ночь и добавь продукты с калием (бананы, картофель, зелень) + 2–2.5 л воды.';
+        checklist.push({ category: 'Питание и вода', text: 'Дефицит калорий + 2 г белка/кг + отказ от солёного перед сном' });
+      } else if (goal === 'vtaper' || body === 'skinny') {
+        bodyBlock = 'Чистый набор и V-taper: мягкий профицит +250 ккал на сложных углеводах (без залитости лица). 3–4 силовые в неделю с акцентом на средние/задние дельты, верх груди и подтягивания.';
+        checklist.push({ category: 'Питание и вода', text: 'Профицит +250 ккал на сложных углеводах + акцент на дельты/спину' });
+      } else {
+        bodyBlock = 'Рекомпозиция тела: поддержка калорий, 1.8–2 г белка/кг, силовые тренировки 3 раза в неделю и контроль водно-солевого баланса против утренних отёков.';
+        checklist.push({ category: 'Питание и вода', text: 'Норма белка + баланс калия/натрия для рельефа лица' });
+      }
+
+      if (age === '14-17' && (goal === 'debloat' || body === 'highbf')) {
+        bodyBlock += ' Важно: до 18 лет дефицит делай только мягким (до -10–15% от поддержки) и согласуй с врачом — организм ещё растёт. Упор на качество еды, сон и шаги.';
+      }
+
+      // Care & style block
+      if (goal === 'grooming') {
+        careBlock = 'Уход и образ: мягкое умывание утром/вечером, увлажнение, салициловая кислота 2% (3 раза в неделю), утренний SPF 50. Объёмная сушка волос феном + текстурирующая пудра + одежда по правилу третей.';
+        checklist.push({ category: 'Кожа и уход', text: 'Умывание + увлажнение + SPF утром и салициловая кислота/ретинол по графику' });
+      } else {
+        careBlock = 'Базовый уход и подача: умывание + увлажнение + SPF 30+, чистые брови и бальзам для губ на ночь. В одежде — плотный хлопок до тазовой кости и прямой крой брюк.';
+        checklist.push({ category: 'Кожа и уход', text: 'Базовый уход за кожей + контроль осанки и посадки одежды' });
+      }
+
+      checklist.push({ category: 'Сон и восстановление', text: 'Проветренная спальня, чистый нос и 8 часов сна без экрана перед глазами' });
+      lastGeneratedTasks = checklist;
+
+      document.getElementById('diag-result').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs text-emerald-400">ПЕРСОНАЛЬНАЯ СТРАТЕГИЯ СФОРМИРОВАНА</span>
+          <span class="font-mono text-xs text-zinc-500">${age} лет • ${palate === 'narrow' ? 'V-нёбо' : 'U-нёбо'}</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-[#0B0B0E] border border-[#1E1E24] p-4 rounded-xl space-y-1.5">
+            <div class="font-mono text-[11px] text-emerald-400">01 // ЛИЦО И ЧЕЛЮСТЬ</div>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${faceBlock}</p>
+          </div>
+          <div class="bg-[#0B0B0E] border border-[#1E1E24] p-4 rounded-xl space-y-1.5">
+            <div class="font-mono text-[11px] text-cyan-400">02 // ТЕЛО И ПИТАНИЕ</div>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${bodyBlock}</p>
+          </div>
+          <div class="bg-[#0B0B0E] border border-[#1E1E24] p-4 rounded-xl space-y-1.5">
+            <div class="font-mono text-[11px] text-amber-400">03 // УХОД И СТИЛЬ</div>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${careBlock}</p>
+          </div>
+        </div>
+
+        <div class="bg-[#0E0E13] border border-[#1E1E24] p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs text-zinc-400">
+            Сформировано <span class="text-white font-semibold">${checklist.length} ключевых привычек</span> под твой профиль.
+          </div>
+          <button onclick="applyPlanToTracker()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs sm:text-sm transition-all whitespace-nowrap">
+            Добавить всё в мой трекер дня →
+          </button>
+        </div>
+      `;
+    }
+
+    function applyPlanToTracker() {
+      if (!lastGeneratedTasks.length) return;
+      lastGeneratedTasks.forEach((item, idx) => {
+        const exists = tasks.some(t => t.text === item.text);
+        if (!exists) {
+          tasks.unshift({
+            id: 'plan_' + Date.now() + '_' + idx,
+            category: item.category,
+            text: item.text,
+            done: false
+          });
+        }
+      });
+      saveTasks();
+      switchTab('tracker');
+      showToast('План добавлен в твой трекер дня');
+    }
+
+    // ==================== SMART TOOLS: CALCULATOR & AUDIT ====================
+    function calculateNutrition() {
+      const weight = parseFloat(document.getElementById('calc-weight').value) || 68;
+      const height = parseFloat(document.getElementById('calc-height').value) || 176;
+      const age = parseFloat(document.getElementById('calc-age').value) || 17;
+      const sex = document.getElementById('calc-sex').value;
+      const activity = parseFloat(document.getElementById('calc-activity').value) || 1.55;
+      const goal = document.getElementById('calc-goal').value;
+
+      const bmr = sex === 'male'
+        ? (10 * weight + 6.25 * height - 5 * age + 5)
+        : (10 * weight + 6.25 * height - 5 * age - 161);
+
+      const tdee = Math.round(bmr * activity);
+      let targetCals = tdee;
+      let goalNote = '';
+
+      if (goal === 'cut') {
+        targetCals = Math.max(1400, tdee - 400);
+        goalNote = 'Умеренный дефицит: уходит лишний жир и утренняя отёчность щёк без потери мышц.';
+      } else if (goal === 'recomp') {
+        targetCals = tdee - 100;
+        goalNote = 'Рекомпозиция: плавное замещение жира мышцами при стабильном весе.';
+      } else {
+        targetCals = tdee + 250;
+        goalNote = 'Чистый профицит: набор мышечной массы (плечи, спина) без залитости лица.';
+      }
+
+      const protein = Math.round(weight * (goal === 'cut' ? 2.1 : 1.9));
+      const fats = Math.round(weight * 0.9);
+      const carbs = Math.max(50, Math.round((targetCals - (protein * 4 + fats * 9)) / 4));
+      const waterLiters = (weight * 0.035).toFixed(1);
+
+      document.getElementById('calc-output').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+          <div class="bg-[#121216] border border-emerald-500/30 p-3 rounded-xl">
+            <div class="text-[10px] font-mono text-zinc-400">КАЛОРИИ</div>
+            <div class="text-lg font-bold font-mono text-emerald-400 mt-0.5">${targetCals}</div>
+            <div class="text-[10px] text-zinc-500">ккал/день</div>
+          </div>
+          <div class="bg-[#121216] border border-[#1E1E24] p-3 rounded-xl">
+            <div class="text-[10px] font-mono text-zinc-400">БЕЛОК</div>
+            <div class="text-lg font-bold font-mono text-white mt-0.5">${protein} г</div>
+            <div class="text-[10px] text-zinc-500">мышцы/сытость</div>
+          </div>
+          <div class="bg-[#121216] border border-[#1E1E24] p-3 rounded-xl">
+            <div class="text-[10px] font-mono text-zinc-400">ЖИРЫ</div>
+            <div class="text-lg font-bold font-mono text-white mt-0.5">${fats} г</div>
+            <div class="text-[10px] text-zinc-500">гормоны/кожа</div>
+          </div>
+          <div class="bg-[#121216] border border-[#1E1E24] p-3 rounded-xl">
+            <div class="text-[10px] font-mono text-zinc-400">УГЛЕВОДЫ</div>
+            <div class="text-lg font-bold font-mono text-white mt-0.5">${carbs} г</div>
+            <div class="text-[10px] text-zinc-500">энергия</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-[#121216] border border-cyan-500/30 p-3 rounded-xl">
+            <div class="text-[10px] font-mono text-cyan-400">ВОДА</div>
+            <div class="text-lg font-bold font-mono text-cyan-300 mt-0.5">${waterLiters} л</div>
+            <div class="text-[10px] text-zinc-500">деблоатинг</div>
+          </div>
+        </div>
+        <div class="text-xs text-zinc-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+          <span>${goalNote}</span>
+          <span class="font-mono text-[11px] text-zinc-500">Поддержка: ~${tdee} ккал</span>
+        </div>
+        ${age < 18 && goal === 'cut' ? '<div class="text-xs text-amber-200/90 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 leading-relaxed">До 18 лет организм ещё растёт: жёсткий дефицит калорий вредит росту, гормонам и костям. Если хочешь худеть — только мягко (не больше -10–15% от поддержки) и лучше вместе с врачом или диетологом. Часто достаточно режима, сна, шагов и качества еды.</div>' : ''}
+      `;
+    }
+
+    function renderAuditChecklist() {
+      const container = document.getElementById('audit-checklist');
+      container.innerHTML = AUDIT_ITEMS.map(item => {
+        const active = selectedAuditIds.has(item.id);
+        return `
+          <div onclick="toggleAuditItem('${item.id}')" class="cursor-pointer p-3 rounded-xl border text-xs sm:text-sm transition-all flex items-start gap-2.5 ${active ? 'bg-cyan-500/10 border-cyan-500/40 text-white' : 'bg-[#0B0B0E] border-[#1E1E24] text-zinc-300 hover:border-zinc-700'}">
+            <span class="mt-0.5 font-mono text-xs ${active ? 'text-cyan-400' : 'text-zinc-600'}">${active ? '[✓]' : '[ ]'}</span>
+            <span>${item.label}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleAuditItem(id) {
+      if (selectedAuditIds.has(id)) {
+        selectedAuditIds.delete(id);
+      } else {
+        selectedAuditIds.add(id);
+      }
+      renderAuditChecklist();
+
+      const summary = document.getElementById('audit-summary');
+      if (!selectedAuditIds.size) {
+        summary.innerHTML = 'Отметь 1 или несколько пунктов выше, чтобы увидеть точечные рекомендации.';
+        return;
+      }
+
+      const advices = AUDIT_ITEMS.filter(i => selectedAuditIds.has(i.id)).map(i => `• ${i.advice}`);
+      summary.innerHTML = `<div class="font-mono font-bold text-cyan-300 mb-1">ТОЧКИ РОСТА (${advices.length}):</div><div class="space-y-1.5">${advices.join('<br/>')}</div>`;
+    }
+
+    // ==================== DAILY TRACKER ====================
+    function updateWater(delta) {
+      waterCount = Math.max(0, Math.min(16, waterCount + delta));
+      localStorage.setItem('maxilla_water', waterCount);
+      document.getElementById('water-count').textContent = waterCount;
+    }
+
+    function updateSteps(delta) {
+      stepsCount = Math.max(0, Math.min(30000, stepsCount + delta));
+      localStorage.setItem('maxilla_steps', stepsCount);
+      document.getElementById('steps-count').textContent = stepsCount.toLocaleString('ru-RU');
+    }
+
+    function saveTasks() {
+      localStorage.setItem('maxilla_tasks_v3', JSON.stringify(tasks));
+      renderTracker();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      saveTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      showToast('Пункт удалён');
+    }
+
+    function addCustomTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-task-input');
+      const cat = document.getElementById('new-task-cat').value;
+      const val = input.value.trim();
+      if (!val) return;
+      tasks.push({
+        id: 't_' + Date.now(),
+        category: cat,
+        text: val,
+        done: false
+      });
+      input.value = '';
+      saveTasks();
+      showToast('Привычка добавлена в трекер');
+    }
+
+    function resetTodayTasks() {
+      tasks = tasks.map(t => ({ ...t, done: false }));
+      waterCount = 0;
+      stepsCount = 0;
+      localStorage.setItem('maxilla_water', '0');
+      localStorage.setItem('maxilla_steps', '0');
+      document.getElementById('water-count').textContent = '0';
+      document.getElementById('steps-count').textContent = '0';
+      saveTasks();
+      showToast('Отметки сброшены на новый день');
+    }
+
+    function renderTracker() {
+      const list = document.getElementById('tracker-list');
+      const doneCount = tasks.filter(t => t.done).length;
+      const total = tasks.length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById('tracker-percent').textContent = `${pct}%`;
+      document.getElementById('tracker-bar').style.width = `${pct}%`;
+      document.getElementById('nav-tracker-badge').textContent = `${doneCount}/${total}`;
+      document.getElementById('mobile-tracker-badge').textContent = `${doneCount}/${total}`;
+      document.getElementById('water-count').textContent = waterCount;
+      document.getElementById('steps-count').textContent = stepsCount.toLocaleString('ru-RU');
+
+      const categories = ['Челюсть и осанка', 'Питание и вода', 'Кожа и уход', 'Сон и восстановление'];
+      const extraCats = [...new Set(tasks.map(t => t.category))].filter(c => !categories.includes(c));
+      const allCats = [...categories, ...extraCats];
+
+      list.innerHTML = allCats.map(cat => {
+        const catTasks = tasks.filter(t => t.category === cat);
+        if (!catTasks.length) return '';
+        const catDone = catTasks.filter(t => t.done).length;
+
+        return `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="font-mono text-xs uppercase tracking-wider text-zinc-400">${cat}</span>
+              <span class="font-mono text-xs text-zinc-500">${catDone}/${catTasks.length}</span>
+            </div>
+            <div class="space-y-2">
+              ${catTasks.map(t => `
+                <div onclick="toggleTask('${t.id}')" class="cursor-pointer flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-all ${t.done ? 'bg-emerald-500/5 border-emerald-500/30' : 'bg-[#121216] border-[#1E1E24] hover:border-zinc-700'}">
+                  <div class="flex items-center gap-3">
+                    <div class="w-5 h-5 rounded-md flex items-center justify-center border shrink-0 transition-colors ${t.done ? 'bg-emerald-500 border-emerald-500 text-zinc-950' : 'border-zinc-600 bg-[#0A0A0C]'}">
+                      ${t.done ? '<svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>' : ''}
+                    </div>
+                    <div class="text-sm font-medium ${t.done ? 'line-through text-zinc-500' : 'text-zinc-100'}">${t.text}</div>
+                  </div>
+                  <button onclick="event.stopPropagation(); deleteTask('${t.id}')" title="Удалить" class="text-zinc-600 hover:text-red-400 px-1.5 py-0.5 text-xs">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== COMMUNITY ====================
+    function filterPosts(tag) {
+      currentPostTag = tag;
+      document.querySelectorAll('.ptag-btn').forEach(btn => {
+        if (btn.dataset.ptag === tag) {
+          btn.className = 'ptag-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-white text-zinc-950 font-semibold whitespace-nowrap';
+        } else {
+          btn.className = 'ptag-btn px-3 py-1.5 rounded-lg text-xs font-mono bg-[#121216] border border-[#1E1E24] text-zinc-400 hover:text-white whitespace-nowrap';
+        }
+      });
+      renderCommunity();
+    }
+
+    function toggleUpvote(id) {
+      posts = posts.map(p => {
+        if (p.id !== id) return p;
+        const next = !p.upvoted;
+        return { ...p, upvoted: next, upvotes: p.upvotes + (next ? 1 : -1) };
+      });
+      localStorage.setItem('maxilla_posts_v3', JSON.stringify(posts));
+      renderCommunity();
+    }
+
+    function addComment(e, postId) {
+      e.preventDefault();
+      const input = document.getElementById(`comment-input-${postId}`);
+      const text = input.value.trim();
+      if (!text) return;
+      posts = posts.map(p => {
+        if (p.id !== postId) return p;
+        return {
+          ...p,
+          comments: [...p.comments, { author: 'Участник', text }]
+        };
+      });
+      localStorage.setItem('maxilla_posts_v3', JSON.stringify(posts));
+      renderCommunity();
+      showToast('Комментарий добавлен');
+    }
+
+    function renderCommunity() {
+      const feed = document.getElementById('community-feed');
+      const filtered = posts.filter(p => currentPostTag === 'all' || p.tag === currentPostTag);
+
+      if (!filtered.length) {
+        feed.innerHTML = `<div class="text-center py-12 text-zinc-500 text-sm">В этой категории пока нет постов. Будь первым!</div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(p => `
+        <article class="bg-[#121216] border border-[#1E1E24] rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-[#1C1C24] border border-[#2A2A35] flex items-center justify-center font-mono text-xs font-bold text-emerald-400">
+                ${p.author.slice(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-white flex items-center gap-2">
+                  <span>${p.author}</span>
+                  <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${p.badge}</span>
+                </div>
+                <div class="text-[11px] font-mono text-zinc-500">${p.time}</div>
+              </div>
+            </div>
+            <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-[#0B0B0E] border border-[#1E1E24] text-cyan-400">${p.tag}</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <h3 class="text-base sm:text-lg font-bold text-white">${p.title}</h3>
+            <p class="text-sm text-zinc-300 leading-relaxed">${p.body}</p>
+          </div>
+
+          <!-- Comments -->
+          ${p.comments.length ? `
+            <div class="space-y-2 pt-2 border-t border-[#1E1E24]">
+              ${p.comments.map(c => `
+                <div class="bg-[#0B0B0E] border border-[#1A1A20] rounded-xl p-3 text-xs sm:text-sm">
+                  <span class="font-mono font-semibold text-emerald-400">${c.author}: </span>
+                  <span class="text-zinc-300">${c.text}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Actions & Reply -->
+          <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <button onclick="toggleUpvote('${p.id}')" class="self-start inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-mono transition-colors ${p.upvoted ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'bg-[#0D0D11] border-[#1E1E24] text-zinc-400 hover:text-white'}">
+              <span>▲ Полезно</span>
+              <span>${p.upvotes}</span>
+            </button>
+
+            <form onsubmit="addComment(event, '${p.id}')" class="flex-1 flex gap-2 max-w-md">
+              <input id="comment-input-${p.id}" type="text" placeholder="Написать конструктивный ответ..." class="flex-1 bg-[#0B0B0E] border border-[#1E1E24] rounded-xl px-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 outline-none focus:border-emerald-500/40" />
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#1A1A22] hover:bg-[#242430] text-zinc-300 text-xs font-medium">Ответить</button>
+            </form>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openNewPostModal() {
+      const modal = document.getElementById('new-post-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNewPostModal() {
+      const modal = document.getElementById('new-post-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitNewPost(e) {
+      e.preventDefault();
+      const author = document.getElementById('post-author').value.trim();
+      const tag = document.getElementById('post-tag').value;
+      const title = document.getElementById('post-title').value.trim();
+      const body = document.getElementById('post-body').value.trim();
+
+      posts.unshift({
+        id: 'p_' + Date.now(),
+        author,
+        tag,
+        badge: 'Новый пост',
+        title,
+        body,
+        upvotes: 1,
+        upvoted: true,
+        time: 'Только что',
+        comments: []
+      });
+
+      localStorage.setItem('maxilla_posts_v3', JSON.stringify(posts));
+      closeNewPostModal();
+      e.target.reset();
+      filterPosts('all');
+      showToast('Пост опубликован в ленте');
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      const n = PROTOCOLS.length;
+      document.querySelectorAll('button, span').forEach(el => {
+        if (el.children.length === 0) {
+          el.textContent = el.textContent.replace('(17)', '(' + n + ')').replace('17 СИСТЕМНЫХ ГАЙДОВ', n + ' СИСТЕМНЫХ ГАЙДОВ');
+        }
+      });
+      renderProtocols();
+      generateDiagnosticResult();
+      calculateNutrition();
+      renderAuditChecklist();
+      renderTracker();
+      renderCommunity();
+    });
+  </script>
+</body>
+</html>
